@@ -13,11 +13,20 @@ import { useAuth } from '../contexts/AuthContext';
 import StockAdjustModal from './StockAdjustModal';
 import { InventorySkeleton } from './skeletons/InventorySkeleton';
 import { useInventorySearch, InventoryGroup, InventoryItem } from '../hooks/useInventorySearch';
+import RawMaterialPlacementDialog from './RawMaterialPlacementDialog';
 import { formatApiDate } from '../utils/dateUtils';
 
 // Alias types to match existing usage if needed, or just use them
 type MaterialItem = InventoryItem;
 type GroupNode = InventoryGroup;
+
+function findGroup(groups: GroupNode[], id: string | null): GroupNode | undefined {
+  for (const group of groups) {
+    if (group.group_id === id) return group;
+    const child = findGroup(group.subgroups, id);
+    if (child) return child;
+  }
+}
 
 const GROUP_TABLE_HEADER = [
   { key: 'name', label: 'Material' },
@@ -36,6 +45,7 @@ const GROUP_TABLE_HEADER = [
 
 const GroupTree: React.FC = () => {
   const { user } = useAuth();
+  const [placement, setPlacement] = useState<{ mode: 'group' | 'materials'; group: GroupNode; itemId?: string } | null>(null);
   const [tree, setTree] = useState<GroupNode[]>([]);
   const [loading, setLoading] = useState(true);
   const [showGroupForm, setShowGroupForm] = useState(false);
@@ -461,6 +471,8 @@ const GroupTree: React.FC = () => {
   // Recursive render for groups/subgroups/items
   function renderGroup(group: GroupNode, level = 0) {
     const groupKey = group.group_id || group.group_name;
+    const fullGroup = findGroup(tree, group.group_id) || group;
+    const canOrganize = user?.isAdmin && group.group_type !== 'production';
     const expanded = expandedGroups[groupKey] ?? false;
     const isMainGroup = level === 0;
 
@@ -548,7 +560,11 @@ const GroupTree: React.FC = () => {
               </button>
             )}
           </div>
-          <div className="flex items-center gap-2 mt-2 sm:mt-0">
+          <div className="flex flex-wrap items-center gap-2 mt-2 sm:mt-0">
+            {canOrganize && fullGroup.items.length > 0 && <button type="button" className="rounded border px-2 py-1 text-indigo-600 dark:text-indigo-300"
+              onClick={() => setPlacement({ mode: 'materials', group: fullGroup })}>Transfer materials</button>}
+            {canOrganize && group.group_id && <button type="button" className="rounded border px-2 py-1 text-indigo-600 dark:text-indigo-300"
+              onClick={() => setPlacement({ mode: 'group', group: fullGroup })}>Place group</button>}
             {group.group_id && (
               <>
                 <button
@@ -777,6 +793,9 @@ const GroupTree: React.FC = () => {
                             </div>
                           ) : (
                             <div className="flex gap-2">
+                              {canOrganize && <button type="button" className="rounded border px-2 text-indigo-600 dark:text-indigo-300"
+                                aria-label={`Move ${item.name}`}
+                                onClick={() => setPlacement({ mode: 'materials', group: fullGroup, itemId: item.item_id })}>Move</button>}
                               <button
                                 className="text-blue-600 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-full p-1.5 transition shadow-sm"
                                 onClick={() => handleEdit(item)}
@@ -1093,6 +1112,9 @@ const GroupTree: React.FC = () => {
   // Top-level render
   return (
     <div className="p-4">
+      {placement && <RawMaterialPlacementDialog placement={placement} tree={tree}
+        onClose={() => setPlacement(null)}
+        onSaved={text => { setPlacement(null); setDeleteGroupMessage({ type: 'success', text }); setRefreshFlag(value => value + 1); }} />}
 
       <div>
         {/* Low Stock Alerts */}

@@ -21,6 +21,7 @@ export interface InventoryItem {
 export interface InventoryGroup {
     group_id: string | null;
     group_name: string;
+    group_type?: string;
     items: InventoryItem[];
     subgroups: InventoryGroup[];
     // For search highlighting
