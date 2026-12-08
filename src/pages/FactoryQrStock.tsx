@@ -150,20 +150,22 @@ export default function FactoryQrStock() {
     <section className="space-y-3 rounded-xl border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <h2 className="text-lg font-semibold">Scan factory dispatch</h2>
       <p className="text-sm text-gray-600 dark:text-gray-300">Scan each label as the unit leaves the factory. Units reserved for a Sales load must be dispatched through that load.</p>
-      <form onSubmit={submit} className="flex flex-wrap items-end gap-2">
-        <label className="min-w-0 flex-1">
+      <form onSubmit={submit} className="grid gap-3 md:grid-cols-[minmax(12rem,1fr)_auto] md:items-end">
+        <label className="block min-w-0">
           <span className="text-sm font-medium">QR scan or unit ID</span>
           <input ref={scanInput} value={input} onChange={event => setInput(event.target.value)} disabled={busy}
             className="mt-1 block w-full rounded-lg border px-3 py-2 dark:bg-gray-700" autoComplete="off" />
         </label>
-        <button type="submit" disabled={busy || !input.trim()}
-          className="rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white disabled:opacity-50">
-          {busy ? 'Dispatching…' : 'Dispatch unit'}
-        </button>
-        <button type="button" onClick={() => { setError(''); lastCameraScan.current = ''; setCamera(!camera); }}
-          className="inline-flex items-center gap-2 rounded-lg border px-3 py-2">
-          <Camera size={16} />{camera ? 'Stop camera' : 'Scan with camera'}
-        </button>
+        <div className="flex flex-wrap gap-2">
+          <button type="submit" disabled={busy || !input.trim()}
+            className="flex-1 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white disabled:opacity-50">
+            {busy ? 'Dispatching…' : 'Dispatch unit'}
+          </button>
+          <button type="button" onClick={() => { setError(''); lastCameraScan.current = ''; setCamera(!camera); }}
+            className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3 py-2">
+            <Camera size={16} />{camera ? 'Stop camera' : 'Scan with camera'}
+          </button>
+        </div>
       </form>
       {camera && <div id="factory-stock-scanner" className="max-w-md overflow-hidden rounded-lg" />}
       {error && <p role="alert" className="text-red-700 dark:text-red-300">{error}</p>}
