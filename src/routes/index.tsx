@@ -5,6 +5,7 @@ import Dashboard from '../pages/Dashboard';
 import GRN from '../pages/GRN';
 import Inventory from '../pages/Inventory';
 import Production from '../pages/Production';
+import FactoryQrStock from '../pages/FactoryQrStock';
 import Costing from '../pages/Costing';
 import Dispatched from '../pages/Dispatched';
 import Reports from '../pages/Reports';
@@ -135,6 +136,7 @@ export const router = createBrowserRouter([
           </PermissionGuard>
         ),
       },
+      { path: 'factory-stock', element: <PermissionGuard permission="production"><FactoryQrStock /></PermissionGuard> },
       {path: 'qr-reprints', element: <QRReprint />},
       {
         path: 'unit-tracking',
