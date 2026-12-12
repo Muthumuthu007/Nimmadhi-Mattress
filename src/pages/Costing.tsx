@@ -1,6 +1,6 @@
 import ProductCode from '../components/ProductCode';
 import {usesDensityLayer,layerOverrides} from '../utils/materialLayers';
-import GroupedProductList from '../components/GroupedProductList';
+import GroupedProductList, { ProductGroupOptions } from '../components/GroupedProductList';
 import React, { useState, useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 import {
@@ -8,11 +8,16 @@ import {
   Package, ChevronRight, AlertCircle, CheckCircle2, Lock, ArrowRight
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
+import { useProducts } from '../contexts/ProductContext';
 import {
   createCastingProduct,
+  previewCastingMaterials,
+  type CastingMaterialInput,
+  type CastingMaterialPreview,
   viewCastings,
   CastingProductResponse,
   moveToProduction,
+  moveCustomToProducts,
   deleteCastingProduct,
   updateCastingQuantities,
 } from '../utils/castingApi';
@@ -43,13 +48,14 @@ interface CostingCardProps {
   product: CastingProductResponse;
   materials:CostMaterial[];
   onMove: (id: string) => void;
+  onMoveToProducts?: (id: string) => void;
   onEdit: (product: CastingProductResponse) => void;
   onDelete: (id: string, name: string) => void;
   isMoving?: boolean;
 }
 
 const CostingCard: React.FC<CostingCardProps> = ({
-  product, materials, onMove, onEdit, onDelete, isMoving = false,
+  product, materials, onMove, onMoveToProducts, onEdit, onDelete, isMoving = false,
 }) => {
   const [expanded, setExpanded] = useState(false);
   const materialEntries = Object.entries(product.stock_needed ?? {});
@@ -62,7 +68,7 @@ const CostingCard: React.FC<CostingCardProps> = ({
       <div className="bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-4">
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="text-lg font-bold text-white leading-tight">{product.product_name}<ProductCode productId={product.product_id} /></h3>
+            <h3 className="text-lg font-bold text-white leading-tight">{product.product_name}{product.catalogue_product_code && <small className="ml-1 whitespace-nowrap">({product.catalogue_product_code})</small>}</h3>
             <p className="text-orange-100 text-xs mt-0.5">
               Created: {formatApiDate(product.created_at, 'd MMM yyyy')}
             </p>
@@ -149,6 +155,21 @@ const CostingCard: React.FC<CostingCardProps> = ({
       </div>
 
       {/* Actions */}
+      {product.is_custom_production_record && (product.catalogue_product_id ? (
+        <p className="px-5 pb-4 text-sm font-semibold text-green-700">Saved to Products</p>
+      ) : product.production_status === 'ACTIVE' && onMoveToProducts && (
+        <div className="px-5 pb-4">
+          <button
+            type="button"
+            disabled={isMoving}
+            onClick={() => onMoveToProducts(product.product_id)}
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-green-700 px-4 py-2 text-sm font-semibold text-white hover:bg-green-800 disabled:opacity-60 sm:w-auto"
+          >
+            {isMoving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ArrowRight className="h-4 w-4" />}
+            {isMoving ? 'Saving…' : 'Move to Products'}
+          </button>
+        </div>
+      ))}
       {!product.is_custom_production_record && <div className="px-5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button
           onClick={() => onMove(product.product_id)}
@@ -393,6 +414,13 @@ interface CreateDrawerProps {
 }
 
 const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSuccess }) => {
+  const { products: catalogue } = useProducts();
+  const [baseProductId, setBaseProductId] = useState('');
+  const [previewResult, setPreviewResult] = useState<{ input: CastingMaterialInput; data: CastingMaterialPreview } | null>(null);
+  const [previewError, setPreviewError] = useState('');
+  const [quantities, setQuantities] = useState<Record<string, string>>({});
+  const [reviewed, setReviewed] = useState(false);
+  const [size, setSize] = useState({ length: '', width: '', height: '' });
   const [productName, setProductName] = useState('');
   const [labourCost, setLabourCost] = useState('');
   const [transportCost, setTransportCost] = useState('');
@@ -465,18 +493,85 @@ const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSucces
     fetchGroups();
   }, []);
 
+  const tktMaterials = availableMaterials.filter(material => /\bTKT\b/i.test(material.name));
+  const input = React.useMemo<CastingMaterialInput | null>(() => {
+    const overrides = layerOverrides(materialLayers);
+    if (!productName.trim() || !selectedItems.length || !layerOverrides({ default: layerMm }) || !overrides) return null;
+    const values = Object.values(size);
+    if (values.some(value => value.trim()) &&
+        values.some(value => !value.trim() || !Number.isFinite(Number(value)) || Number(value) <= 0 || Number(value) > 1000)) return null;
+    return {
+      product_name: productName.trim(),
+      custom_size: values.some(value => value.trim()) ? size : undefined,
+      selected_items: selectedItems,
+      layer_mm: Number(layerMm),
+      material_layers_mm: overrides,
+      base_product_id: baseProductId || undefined,
+    };
+  }, [productName, selectedItems, layerMm, materialLayers, baseProductId, size]);
+
+  useEffect(() => {
+    setPreviewResult(null);
+    setPreviewError('');
+    setReviewed(false);
+    if (!input) return;
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => {
+      previewCastingMaterials(input, controller.signal).then(data => {
+        if (!controller.signal.aborted) setPreviewResult({ input, data });
+      }).catch((error: unknown) => {
+        if (controller.signal.aborted) return;
+        const server = error as { response?: { data?: { error?: string; message?: string } } };
+        setPreviewError(server.response?.data?.error || server.response?.data?.message || 'Unable to calculate materials.');
+      });
+    }, 350);
+    return () => { window.clearTimeout(timer); controller.abort(); };
+  }, [input]);
+
+  const preview = previewResult?.input === input ? previewResult?.data : undefined;
+  const materialCost = preview?.materials.reduce(
+    (sum, line) => sum + parseQty(quantities[line.material_id] ?? line.quantity_per_unit) * line.rate, 0,
+  ) ?? 0;
+  const estimatedCost = materialCost * (1 + parseQty(wastagePercent) / 100)
+    + parseQty(labourCost) + parseQty(transportCost) + parseQty(otherCost);
+  const reviewedValues = preview?.materials.map(line => String(quantities[line.material_id] ?? line.quantity_per_unit)) ?? [];
+  const validQuantities = reviewedValues.every(value => value.trim() && Number(value) >= 0 && Number(value) <= 1e9)
+    && reviewedValues.some(value => Number(value) > 0);
+  const canSave = Boolean(input && preview && selectedGroupId && reviewed && validQuantities);
+
+  function selectBase(id: string) {
+    setBaseProductId(id);
+    setQuantities({});
+    const base = catalogue.find(product => product.id === id);
+    if (!base) return;
+    setProductName(current => current.trim() || base.name);
+    setSelectedItems(Object.keys(base.stockNeeded ?? {}));
+    setMaterialLayers({});
+    if (base.groupId) setSelectedGroupId(base.groupId);
+  }
+
   const filteredMaterials = availableMaterials.filter(m =>
     m.name.toLowerCase().includes(materialSearch.toLowerCase())
   );
 
+  function resetMaterialQuantity(id: string) {
+    setQuantities(current => {
+      const next = { ...current };
+      delete next[id];
+      return next;
+    });
+  }
+
   const toggleMaterial = (id: string) => {
     setSelectedItems(prev => prev.includes(id) ? prev.filter(key=>key!==id) : [...prev,id]);
     setMaterialLayers(current=>{const next={...current};delete next[id];return next;});
+    resetMaterialQuantity(id);
   };
 
   const removeMaterial = (id: string) => {
     setSelectedItems(prev => prev.filter(key=>key!==id));
     setMaterialLayers(current=>{const next={...current};delete next[id];return next;});
+    resetMaterialQuantity(id);
   };
 
   const handleSubmit = async () => {
@@ -489,14 +584,13 @@ const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSucces
     setResult(null);
 
     try {
-      if(!layerMm.trim() || !Number.isFinite(Number(layerMm)) || Number(layerMm)<=0 || Number(layerMm)>1000) throw new Error('Enter a layer thickness greater than 0 and at most 1000 mm.');
-      const overrides=layerOverrides(materialLayers);
-      if(!overrides)throw new Error('Enter a valid thickness for each material (greater than 0 and at most 1000 mm).');
+      if (!input || !preview || !canSave) throw new Error('Review and confirm the material quantities before creating.');
       const response = await createCastingProduct({
-        layer_mm: Number(layerMm),
-        material_layers_mm: overrides,
-        product_name: productName.trim(),
-        selected_items: selectedItems,
+        ...input,
+        materials_reviewed: true,
+        material_quantities: Object.fromEntries(preview.materials.map((line, index) => [
+          line.material_id, reviewedValues[index],
+        ])),
         username,
         labour_cost: parseFloat(labourCost || '0'),
         transport_cost: parseFloat(transportCost || '0'),
@@ -590,7 +684,14 @@ const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSucces
                 </div>
               )}
 
-              <label className="block text-sm font-medium text-gray-800">Default layer thickness (mm)<input aria-label="Default layer thickness (mm)" type="number" min="0.01" max="1000" step="any" value={layerMm} onChange={e=>setLayerMm(e.target.value)} className="mt-1 block w-full rounded border p-2"/><span className="text-xs text-gray-600">Starts at 25 mm. Set a different thickness for individual KG materials below.</span></label>
+              <label className="block text-sm font-medium text-gray-800">Default layer thickness (mm)<input aria-label="Default layer thickness (mm)" type="number" min="0.01" max="1000" step="any" value={layerMm} onChange={e=>{setLayerMm(e.target.value);setQuantities(current=>Object.fromEntries(Object.entries(current).filter(([id])=>materialLayers[id]!==undefined || !availableMaterials.some(material=>material.id===id && usesDensityLayer(material)))));}} className="mt-1 block w-full rounded border p-2"/><span className="text-xs text-gray-600">Starts at 25 mm. Set a different thickness for individual KG materials below.</span></label>
+              <label className="block text-sm font-medium text-gray-800">
+                Base product (optional)
+                <select className="mt-1 block w-full rounded border p-2" value={baseProductId} onChange={event => selectBase(event.target.value)}>
+                  <option value="">Select a base recipe</option>
+                  <ProductGroupOptions items={catalogue} id={product => product.id} name={product => product.name} />
+                </select>
+              </label>
               {/* Step 1 — Product Name */}
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">
@@ -601,10 +702,24 @@ const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSucces
                   placeholder="e.g., SIVA MAT 75×60×6"
                   className="w-full px-4 py-3 border-2 border-gray-300 rounded-xl focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all font-medium"
                   value={productName}
-                  onChange={e => setProductName(e.target.value)}
+                  onChange={e => { setProductName(e.target.value); setQuantities({}); }}
                 />
               </div>
 
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {([['length', 'Length'], ['width', 'Width'], ['height', 'Thickness']] as const).map(([key, label]) => (
+                  <label key={key} className="grid gap-1 text-sm font-medium text-gray-800">
+                    {label} (inches)
+                    <input type="number" min="0.01" max="1000" step="any" value={size[key]}
+                      onChange={event => {
+                        setSize(current => ({ ...current, [key]: event.target.value }));
+                        setQuantities({});
+                      }}
+                      className="min-w-0 rounded border p-2" />
+                  </label>
+                ))}
+                <p className="text-xs text-gray-600 sm:col-span-3">Enter all three for a custom size, or use dimensions already in the product name.</p>
+              </div>
               {/* Step 1b — Product Group */}
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-2">
@@ -676,8 +791,56 @@ const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSucces
                 {/* Info note — no quantity input */}
                 <div className="flex items-center gap-2 bg-blue-50 border border-blue-100 rounded-lg px-3 py-2 mb-3">
                   <Lock className="h-4 w-4 text-blue-500 shrink-0" />
-                  <p className="text-xs text-blue-700 font-medium">Quantities will be calculated automatically by the system after submission.</p>
+                  <p className="text-xs text-blue-700 font-medium">Material quantities update when you change the size, layer thickness, or selected materials.</p>
                 </div>
+
+                {tktMaterials.length > 0 && (
+                  <div className="mb-3 space-y-2">
+                    <p className="text-sm font-medium text-gray-800">TKT</p>
+                    <div className="flex flex-wrap gap-2">
+                      {tktMaterials.map(material => (
+                        <button key={material.id} type="button" aria-pressed={selectedItems.includes(material.id)}
+                          onClick={() => toggleMaterial(material.id)}
+                          className={`rounded-lg border px-3 py-1.5 text-sm ${selectedItems.includes(material.id) ? 'border-orange-500 bg-orange-100' : 'bg-white'}`}>
+                          {material.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {previewError && <p role="alert" className="mb-3 text-sm text-red-700">{previewError}</p>}
+                {input && !preview && !previewError && <p role="status" className="mb-3 text-sm">Calculating materials…</p>}
+                {preview && (
+                  <div className="mb-4 space-y-2 rounded-lg border border-orange-200 p-3">
+                    <h3 className="text-sm font-semibold">{preview.product_name} · Materials per finished unit</h3>
+                    {preview.materials.map(line => (
+                      <div key={line.material_id} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                        <div>
+                          <div>{line.material_name}{line.layer_mm != null ? ` · ${line.layer_mm} mm` : ''}</div>
+                          <small className="text-gray-600">{line.calculation === 'formula' ? 'Calculated' : 'Needs quantity review'}</small>
+                        </div>
+                        <label className="flex items-center gap-2">
+                          <input aria-label={`${line.material_name} quantity per unit`} type="number" min="0" step="any"
+                            value={quantities[line.material_id] ?? line.quantity_per_unit}
+                            onChange={event => {
+                              setQuantities(current => ({ ...current, [line.material_id]: event.target.value }));
+                              setReviewed(false);
+                            }}
+                            className="w-24 rounded border px-2 py-1" />
+                          {line.unit}
+                        </label>
+                      </div>
+                    ))}
+                    <p className="border-t border-orange-100 pt-2 text-sm font-semibold">
+                      Estimated cost per finished unit {formatMoney(estimatedCost)}
+                    </p>
+                    <label className="flex items-start gap-2 text-sm">
+                      <input type="checkbox" checked={reviewed} disabled={!validQuantities} onChange={event => setReviewed(event.target.checked)} />
+                      I have checked the quantities, including materials without a formula.
+                    </label>
+                  </div>
+                )}
 
                 {/* Selected chips */}
                 {selectedItems.length > 0 && (
@@ -693,7 +856,7 @@ const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSucces
                   </div>
                 )}
 
-                {selectedItems.length>0&&<section className="mb-4 space-y-3" aria-label="Selected material thicknesses"><h3 className="text-sm font-bold text-gray-800">Thickness by raw material</h3>{availableMaterials.filter(material=>selectedItems.includes(material.id)&&usesDensityLayer(material)).map(material=><label key={material.id} className="block rounded-lg border border-orange-200 bg-white p-3 text-sm font-medium text-gray-800">{material.name}<span className="block text-xs text-gray-500">Layer thickness (mm)</span><input aria-label={`${material.name} layer thickness (mm)`} type="number" min="0.01" max="1000" step="any" value={materialLayers[material.id]??layerMm} onChange={event=>setMaterialLayers(current=>({...current,[material.id]:event.target.value}))} className="mt-1 block w-full rounded border p-2"/></label>)}<p className="text-xs text-gray-600">Each thickness applies only to that material. KG materials without density still need manual quantity review.</p></section>}
+                {selectedItems.length>0&&<section className="mb-4 space-y-3" aria-label="Selected material thicknesses"><h3 className="text-sm font-bold text-gray-800">Thickness by raw material</h3>{availableMaterials.filter(material=>selectedItems.includes(material.id)&&usesDensityLayer(material)).map(material=><label key={material.id} className="block rounded-lg border border-orange-200 bg-white p-3 text-sm font-medium text-gray-800">{material.name}<span className="block text-xs text-gray-500">Layer thickness (mm)</span><input aria-label={`${material.name} layer thickness (mm)`} type="number" min="0.01" max="1000" step="any" value={materialLayers[material.id]??layerMm} onChange={event=>{setMaterialLayers(current=>({...current,[material.id]:event.target.value}));resetMaterialQuantity(material.id);}} className="mt-1 block w-full rounded border p-2"/></label>)}<p className="text-xs text-gray-600">Each thickness applies only to that material. KG materials without density still need manual quantity review.</p></section>}
 
                 {/* Search */}
                 <div className="relative mb-2">
@@ -762,8 +925,8 @@ const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSucces
             </button>
             <button
               onClick={handleSubmit}
-              disabled={isSaving || !productName.trim() || !selectedGroupId || selectedItems.length === 0}
-              className={`px-6 py-2.5 bg-orange-500 text-white rounded-xl font-bold hover:bg-orange-600 transition-colors shadow-sm flex items-center gap-2 ${isSaving || !productName.trim() || !selectedGroupId || selectedItems.length === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+              disabled={isSaving || !canSave}
+              className={`px-6 py-2.5 bg-orange-500 text-white rounded-xl font-bold hover:bg-orange-600 transition-colors shadow-sm flex items-center gap-2 ${isSaving || !canSave ? 'opacity-50 cursor-not-allowed' : ''}`}
             >
               {isSaving ? <Loader2 className="h-4 w-4 animate-spin" /> : <ChevronRight className="h-4 w-4" />}
               {isSaving ? 'Calculating…' : 'Create & Calculate'}
@@ -779,7 +942,8 @@ const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSucces
 
 const Costing: React.FC = () => {
   const location = useLocation();
-  const { user } = useAuth();
+  const { user, isAdmin, hasPermission } = useAuth();
+  const { fetchProducts } = useProducts();
 
   const [costMaterials,setCostMaterials]=useState<CostMaterial[]>([]);
   useEffect(()=>{let active=true;apiClient.post('/api/stock/inventory/',{}).then(response=>{const data=response.data;const rows=Array.isArray(data)?data:(data.inventory || data.data?.inventory || []);if(active && Array.isArray(rows))setCostMaterials(rows.map(item=>({id:item.item_id,name:item.name,unit:item.unit})));}).catch(()=>{ /* Saved amounts remain visible if metadata is unavailable. */ });return ()=>{active=false;};},[]);
@@ -838,6 +1002,26 @@ const Costing: React.FC = () => {
       }
     } catch (err: any) {
       setError(err.message || 'Failed to move to production');
+    } finally {
+      setMovingProductId(null);
+    }
+  };
+
+  const handleMoveToProducts = async (id: string) => {
+    setMovingProductId(id);
+    setError(null);
+    try {
+      const saved = await moveCustomToProducts(id);
+      setCastings(previous => previous.map(entry => entry.product_id === id ? {
+        ...entry,
+        catalogue_product_id: saved.product_id,
+        catalogue_product_code: saved.product_code,
+        catalogue_group_id: saved.group_id,
+      } : entry));
+      setSuccess(`${saved.product_name} saved to Products with code ${saved.product_code}.`);
+      void fetchProducts().catch(() => undefined);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'Unable to move this custom size to Products.');
     } finally {
       setMovingProductId(null);
     }
@@ -971,6 +1155,7 @@ const Costing: React.FC = () => {
               key={product.product_id}
               product={product}
               onMove={handleMoveToProduction}
+              onMoveToProducts={isAdmin || hasPermission('production') ? handleMoveToProducts : undefined}
               onEdit={setEditTarget}
               onDelete={(id, name) => setDeleteTarget({ id, name })}
               isMoving={movingProductId === product.product_id}

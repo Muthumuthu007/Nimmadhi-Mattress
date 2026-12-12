@@ -3,11 +3,39 @@ import { axiosInstance } from './axiosInstance';
 
 // ─── Create ─────────────────────────────────────────────────────────────────
 
-export interface CreateCastingPayload {
-  layer_mm?: number;
-  material_layers_mm?: Record<string,number>;
+export interface CastingMaterialInput {
   product_name: string;
-  selected_items: string[]; // stable raw-material IDs
+  selected_items: string[];
+  layer_mm?: number;
+  material_layers_mm?: Record<string, number>;
+  base_product_id?: string;
+  custom_size?: {length: string; width: string; height: string};
+  material_quantities?: Record<string, string>;
+  materials_reviewed?: boolean;
+}
+
+export interface CastingMaterialPreview {
+  product_name: string;
+  materials: {
+    material_id: string;
+    material_name: string;
+    unit: string;
+    layer_mm: number | null;
+    quantity_per_unit: number;
+    cost_per_unit: number;
+    rate: number;
+    calculation: 'formula' | 'manual_review';
+  }[];
+}
+
+export async function previewCastingMaterials(payload: CastingMaterialInput, signal: AbortSignal) {
+  const { data } = await axiosInstance.post<CastingMaterialPreview>(
+    '/api/casting/preview-materials/', payload, { signal },
+  );
+  return data;
+}
+
+export interface CreateCastingPayload extends CastingMaterialInput {
   username: string;
   labour_cost: number;
   transport_cost: number;
@@ -69,6 +97,9 @@ export interface CastingProductResponse {
   is_custom_production_record?: boolean;
   production_status?: string;
   source_product_name?: string;
+  catalogue_product_id?: string;
+  catalogue_product_code?: string;
+  catalogue_group_id?: string;
   custom_size?: {length: number; width: number; height: number};
   quantity_produced?: number;
   production_entry_total_cost?: number;
@@ -235,6 +266,27 @@ export async function deleteCastingProduct(
         error.message ||
         'Failed to delete casting product'
       );
+    }
+    throw error;
+  }
+}
+
+export interface SavedCatalogueVariant {
+  product_id: string;
+  product_code: string;
+  product_name: string;
+  group_id: string;
+}
+
+export async function moveCustomToProducts(productId: string): Promise<SavedCatalogueVariant> {
+  try {
+    const { data } = await axiosInstance.post<SavedCatalogueVariant>(
+      '/api/casting/move-custom-to-products/', { product_id: productId },
+    );
+    return data;
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      throw new Error(error.response?.data?.error || 'Unable to move this custom size to Products.');
     }
     throw error;
   }
