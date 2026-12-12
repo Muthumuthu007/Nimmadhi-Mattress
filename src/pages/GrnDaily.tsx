@@ -1,3 +1,5 @@
+import GrnEditDialog from '../components/GrnEditDialog';
+import type { GrnRecord } from '../utils/grnApi';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -5,7 +7,6 @@ import {
   ArrowLeft, FileText, Trash2
 } from 'lucide-react';
 import { getDailyGrnReport, deleteGrn } from '../utils/grnApi';
-import { useAuth } from '../contexts/AuthContext';
 import * as XLSX from 'xlsx';
 import { ReportSkeleton } from '../components/skeletons/ReportSkeleton';
 import { formatApiDate } from '../utils/dateUtils';
@@ -13,7 +14,7 @@ import { formatApiDate } from '../utils/dateUtils';
 
 const GrnDaily = () => {
   const navigate = useNavigate();
-  const { user } = useAuth();
+  const [editingRecord, setEditingRecord] = useState<GrnRecord | null>(null);
   
   const [selectedDate, setSelectedDate] = useState<string>(formatApiDate(new Date(), 'yyyy-MM-dd'));
   const [isLoading, setIsLoading] = useState(false);
@@ -243,6 +244,15 @@ const GrnDaily = () => {
                     <td className="whitespace-nowrap px-5 py-3 text-sm font-semibold text-indigo-600">₹{(record.totalAmount || 0).toLocaleString()}</td>
                     <td className="whitespace-nowrap px-5 py-3 text-center">
                       <button
+                        type="button"
+                        onClick={() => setEditingRecord(record)}
+                        aria-label={`Edit GRN ${record.grnId}`}
+                        className="mr-2 rounded px-2 py-1 text-sm font-medium text-indigo-600 hover:bg-indigo-50"
+                      >
+                        Edit
+                      </button>
+
+                      <button
                         onClick={() => handleDeleteGrn(record.grnId)}
                         disabled={deletingGrnId === record.grnId}
                         className="text-red-500 hover:text-red-700 p-1.5 rounded-full"
@@ -261,6 +271,16 @@ const GrnDaily = () => {
             </table>
           </div>
         </div>
+      )}
+      {editingRecord && (
+        <GrnEditDialog
+          record={editingRecord}
+          onClose={() => setEditingRecord(null)}
+          onSaved={() => {
+            setEditingRecord(null);
+            void fetchRecords();
+          }}
+        />
       )}
     </div>
   );

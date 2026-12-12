@@ -43,6 +43,7 @@ export async function createGrn(payload: CreateGrnPayload): Promise<CreateGrnRes
 }
 
 export interface GrnRecord {
+  editVersion?: string;
   billNumber: string;
   supplierName: string;
   created_at?: string;
@@ -60,6 +61,20 @@ export interface GrnRecord {
   billDate: string;
   billedQuantity: number;
   taxPercentage: number;
+}
+
+export async function updateGrn(record: GrnRecord, payload: CreateGrnPayload): Promise<void> {
+  try {
+    await axiosInstance.patch(`/api/grn/${encodeURIComponent(record.grnId)}/edit/`, {
+      ...payload,
+      expectedVersion: record.editVersion ?? '',
+    });
+  } catch (error) {
+    if (error instanceof AxiosError) {
+      throw new Error(error.response?.data?.error || 'Unable to save changes.');
+    }
+    throw error;
+  }
 }
 
 export async function getGrnById(grnId: string): Promise<GrnRecord> {
