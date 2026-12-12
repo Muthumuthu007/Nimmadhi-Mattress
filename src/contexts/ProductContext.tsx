@@ -6,6 +6,7 @@ import { useAuth } from '../contexts/AuthContext';
 
 interface ProductContextType {
   products: Product[];
+  productCodes: ReadonlyMap<string, string>;
   groupedProducts: ProductGroupSection[];
   addProduct: (product: Product) => void;
   clearProducts: () => void;
@@ -57,6 +58,7 @@ const mapRawProduct = (
   return {
     id: product.product_id,
     name: product.product_name,
+    productCode: product.product_code,
     // Surfaced for the Dashboard's product details modal; defaults to 0 rather
     // than NaN when the API omits it.
     inventory: Number(product.inventory ?? 0),
@@ -233,7 +235,10 @@ export const ProductProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, []);
 
   const value = useMemo(
-    () => ({ products, groupedProducts, addProduct, clearProducts, fetchProducts }),
+    () => ({
+      products, groupedProducts, addProduct, clearProducts, fetchProducts,
+      productCodes: new Map(products.flatMap(product => product.productCode ? [[product.id, product.productCode] as const] : [])),
+    }),
     [products, groupedProducts, addProduct, clearProducts, fetchProducts]
   );
 

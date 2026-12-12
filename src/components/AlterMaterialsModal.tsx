@@ -1,3 +1,4 @@
+import ProductCode from './ProductCode';
 import React, { useState, useEffect, useRef } from 'react';
 import { X, Search, Plus, Trash2, Loader2, AlertCircle, CheckCircle, Maximize2, Minimize2 } from 'lucide-react';
 import { Product, RawMaterial } from '../types';
@@ -211,7 +212,7 @@ export const AlterMaterialsModal: React.FC<AlterMaterialsModalProps> = ({
         <div className="flex justify-between items-center p-6 border-b border-gray-200 dark:border-gray-700 sticky top-0 bg-white dark:bg-gray-800 z-10">
           <div>
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">Alter Materials</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{product.name}</p>
+            <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">{product.name}<ProductCode productId={product.id} code={product.productCode} /></p>
           </div>
           <div className="flex space-x-2">
             <button

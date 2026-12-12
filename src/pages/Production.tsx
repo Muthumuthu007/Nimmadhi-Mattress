@@ -27,7 +27,7 @@ import { formatApiDate, toTimestamp } from '../utils/dateUtils';
 import { useAuth } from '../contexts/AuthContext';
 
 // Module-level constant so the search memo isn't invalidated every render.
-const PRODUCT_SEARCH_KEYS = ['name', 'id'];
+const PRODUCT_SEARCH_KEYS = ['name', 'productCode', 'id'];
 
 // Stable key used for products the API returns with a null group.
 const UNGROUPED_GROUP_KEY = '__ungrouped__';
@@ -163,6 +163,9 @@ const ProductCard: React.FC<ProductCardProps> = React.memo(({
               <HighlightText text={product.name} highlight={query} matches={product.matches} />
             </h3>
             <div className="flex flex-wrap items-center gap-2 sm:gap-3 mt-1">
+              {product.productCode && <p className="text-xs sm:text-sm text-gray-600 dark:text-gray-300">
+                Code <span className="font-mono font-semibold"><HighlightText text={product.productCode} highlight={query} matches={product.matches} /></span>
+              </p>}
               {/* Updated with HighlightText */}
               <p className="text-xs sm:text-sm text-gray-500 dark:text-gray-400 break-all">ID: <span className="font-mono font-medium">
                 <HighlightText text={product.id} highlight={query} matches={product.matches} />
@@ -1085,7 +1088,7 @@ const Production = () => {
             </div>
             <input
               type="text"
-              placeholder="Search products by name or ID..."
+              placeholder="Search products by name, code or ID…"
               className="pl-12 pr-4 py-3 w-full border-2 border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-purple-500 dark:focus:ring-purple-400 focus:border-purple-500 dark:focus:border-purple-400 transition-all duration-200 bg-white dark:bg-gray-700 hover:shadow-md text-gray-900 dark:text-white placeholder-gray-400 dark:placeholder-gray-300 shadow-sm"
               value={query} // Updated to use query from hook
               onChange={(e) => setQuery(e.target.value)} // Updated to use setQuery from hook

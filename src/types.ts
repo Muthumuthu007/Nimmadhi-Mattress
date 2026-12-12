@@ -25,6 +25,7 @@ export interface RawMaterial {
 }
 
 export interface Product {
+  productCode?: string;
   id: string;
   name: string;
   inventory?: number;

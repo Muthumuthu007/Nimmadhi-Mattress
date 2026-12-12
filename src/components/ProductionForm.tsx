@@ -1,3 +1,4 @@
+import ProductCode from './ProductCode';
 import {productionBatchCost} from '../utils/productionBatchCost.mjs';
 import QRReprintHistory from './QRReprintHistory';
 import {unitApi} from '../utils/unitApi';
@@ -230,7 +231,7 @@ export const ProductionForm: React.FC<ProductionFormProps> = ({
           <div className="mb-4 p-4 bg-indigo-50 dark:bg-indigo-900/30 border border-indigo-100 dark:border-indigo-800 rounded-md transition-colors duration-300">
             <h3 className="font-medium text-indigo-800 dark:text-indigo-300 mb-2">Last Production Details</h3>
             <div className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
-              <p><span className="font-medium">Product:</span> {lastProduction.product_name || lastProduct?.name || lastProduction.product_id}</p>
+              <p><span className="font-medium">Product:</span> {lastProduction.product_name || lastProduct?.name || lastProduction.product_id}<ProductCode productId={lastProduction.product_id} /></p>
               <p><span className="font-medium">Quantity:</span> {lastProduction.quantity_produced} units</p>
               <p><span className="font-medium">Cost per Unit:</span> ₹{lastProduction.total_cost_per_unit!=null?Number(lastProduction.total_cost_per_unit).toFixed(2):lastProduct ? (
                 Number(lastProduct.productionCostTotal) +
@@ -313,7 +314,7 @@ export const ProductionForm: React.FC<ProductionFormProps> = ({
                         disabled={customUncertain||isLoading}
                       >
                         <div className="flex justify-between items-center">
-                          <span className="min-w-0 whitespace-pre-wrap break-words">{product.name}{product.remarks?.trim() && <span className="text-amber-700 dark:text-amber-300"> — Remarks: {product.remarks.trim()}</span>}</span>
+                          <span className="min-w-0 whitespace-pre-wrap break-words">{product.name}<ProductCode productId={product.id} code={product.productCode} />{product.remarks?.trim() && <span className="text-amber-700 dark:text-amber-300"> — Remarks: {product.remarks.trim()}</span>}</span>
 
                         </div>
                       </button>

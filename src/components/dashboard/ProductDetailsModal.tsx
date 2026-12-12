@@ -1,3 +1,4 @@
+import ProductCode from '../ProductCode';
 import {ProductPathLabel} from '../GroupedProductList';
 import React, { memo, useMemo, useCallback, Suspense } from 'react';
 import { formatApiDate } from '../../utils/dateUtils';
@@ -48,7 +49,7 @@ const ProductDetailsModalComponent = ({ product, onClose }: Props) => {
             <div className="flex justify-between items-start">
               <div>
                 <h2 className="text-2xl font-bold flex gap-2 text-gray-900 dark:text-white">
-                  {product.name}
+                  {product.name}<ProductCode productId={product.id} code={product.productCode} />
                   <span className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-3 py-1 text-sm font-medium rounded-full">
                     ID: {product.id}
                   </span>

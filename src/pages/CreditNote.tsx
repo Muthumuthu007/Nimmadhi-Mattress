@@ -1,3 +1,4 @@
+import ProductCode from '../components/ProductCode';
 import {ProductGroupOptions} from '../components/GroupedProductList';
 import { useEffect, useMemo, useState } from 'react';
 import { AlertTriangle, CheckCircle2, FileMinus2, RefreshCcw, Undo2 } from 'lucide-react';
@@ -147,7 +148,7 @@ export default function CreditNote() {
         <p className="my-2 text-sm">Original beds returned through Godown. Physical receipt does not restore raw materials; review and confirm the credit note separately.</p>
         <button onClick={loadReturns} disabled={submitting} className="rounded-lg border px-3 py-2">Refresh returns</button>
         <div className="mt-4 grid gap-4">{returns.length === 0 ? <p>No replacement returns.</p> : returns.map(entry => <article key={entry.caseId} className="min-w-0 rounded-xl border p-4 break-words">
-          <h3 className="font-semibold">Returned bed: {entry.productName}</h3>
+          <h3 className="font-semibold">Returned bed: {entry.productName}<ProductCode productId={entry.productId} /></h3>
           <p>Replacement bed: {entry.replacementProductName}</p>
           <p>{entry.customerName} · {entry.customerPhone}<br/>{entry.customerAddress}</p>
           <p>Invoice: {entry.billNo || entry.saleReferenceId} · {entry.saleDate} · Unit {entry.unitNumber}<br/>Outlet: {entry.outletId} · Godown: {entry.godownId}<br/>Case: {entry.caseId}</p>

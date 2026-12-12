@@ -1,3 +1,4 @@
+import ProductCode from '../components/ProductCode';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
 import { Camera, RefreshCw } from 'lucide-react';
@@ -187,7 +188,7 @@ export default function FactoryQrStock() {
       {stock && <div className="overflow-x-auto"><table className="w-full text-left text-sm">
         <thead className="border-b"><tr><th className="p-2">Product</th><th className="p-2 text-right">Available</th><th className="p-2 text-right">Reserved</th><th className="p-2 text-right">At factory</th></tr></thead>
         <tbody>{rows.map(row => <tr key={`${row.product_id}:${row.custom_size}`} className="border-b dark:border-gray-700">
-          <td className="p-2">{row.product_name}{row.custom_size && <small className="block text-gray-500 dark:text-gray-300">Custom size {row.custom_size}</small>}</td>
+          <td className="p-2">{row.product_name}<ProductCode productId={row.product_id} />{row.custom_size && <small className="block text-gray-500 dark:text-gray-300">Custom size {row.custom_size}</small>}</td>
           <td className="p-2 text-right">{row.available}</td><td className="p-2 text-right">{row.reserved}</td><td className="p-2 text-right">{row.available + row.reserved}</td>
         </tr>)}
         {!rows.length && <tr><td colSpan={4} className="p-4 text-center">{filter ? 'No matching products.' : 'No QR units are currently at the factory.'}</td></tr>}</tbody>

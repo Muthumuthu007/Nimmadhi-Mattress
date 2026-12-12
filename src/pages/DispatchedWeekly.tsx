@@ -1,3 +1,4 @@
+import ProductCode from '../components/ProductCode';
 import {groupDispatchRows,dispatchGroupTitle} from '../utils/dispatchGroups';
 import GroupedProductList from '../components/GroupedProductList';
 import React, { useState, useEffect } from 'react';
@@ -328,7 +329,7 @@ const DispatchedWeekly = () => {
                     <div className="flex items-center justify-between">
                       <div className="flex-1">
                         <p className="text-xs uppercase tracking-wider text-purple-700 font-semibold mb-1">Product</p>
-                        <p className="text-base font-bold text-gray-900">{s.product_name}</p>
+                        <p className="text-base font-bold text-gray-900">{s.product_name}<ProductCode productId={s.product_id} /></p>
                       </div>
                       <div className="text-right">
                         <p className="text-xs uppercase tracking-wider text-purple-700 font-semibold mb-1">Quantity</p>
@@ -361,7 +362,7 @@ const DispatchedWeekly = () => {
             >
               <div className="flex justify-between items-start mb-2">
                 <div>
-                  <div className="text-lg font-bold text-gray-900">{record.product_name}</div>
+                  <div className="text-lg font-bold text-gray-900">{record.product_name}<ProductCode productId={record.product_id} /></div>
                   {record.is_custom_size && <div className="mt-1 text-sm text-amber-700">
                     <span className="font-semibold">Custom-size production</span>
                     <p>Original product: {record.standard_product_name}</p>

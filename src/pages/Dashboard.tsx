@@ -1,3 +1,4 @@
+import ProductCode from '../components/ProductCode';
 import {useProductPath} from '../hooks/useProductPath';
 import GroupedProductList,{GroupedProductRows} from '../components/GroupedProductList';
 import {
@@ -547,7 +548,7 @@ const Dashboard = () => {
                           <span className="flex items-center justify-center w-6 h-6 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 text-xs font-bold">
                             {index + 1}
                           </span>
-                          {item.product_name}
+                          {item.product_name}<ProductCode productId={item.product_id} />
                         </div>
                       </td>
                       <td className="px-6 py-4 text-right text-sm font-semibold text-gray-900 dark:text-gray-100">

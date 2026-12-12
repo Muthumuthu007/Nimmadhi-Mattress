@@ -212,6 +212,7 @@ export const productionApi = {
 
 /** Raw product shape as returned by /api/production/list/ */
 export interface ProductionProduct {
+    product_code?: string;
     product_id: string;
     product_name: string;
     inventory?: string | number;

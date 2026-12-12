@@ -10,6 +10,7 @@ import { productGroupApi, ProductGroup } from '../utils/productionApi';
 
 // Define Product interface since it's not exported from types
 interface Product {
+  productCode?: string;
   id: string;
   name: string;
   remarks?: string;
@@ -285,6 +286,7 @@ export const NewProductForm: React.FC<NewProductFormProps> = ({
         const newProduct: Product = {
           id: responseData.product_id,
           name: responseData.product_name,
+          productCode: responseData.product_code,
           mrp: responseData.mrp == null ? null : Number(responseData.mrp),
           remarks: responseData.remarks || product.remarks,
           materials: product.materials.map(mat => ({

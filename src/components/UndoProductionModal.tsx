@@ -1,3 +1,4 @@
+import ProductCode from './ProductCode';
 import {ProductPathLabel} from './GroupedProductList';
 import React, { useState, useEffect } from 'react';
 import { X, RefreshCw, AlertTriangle, RotateCcw, Loader2 } from 'lucide-react';
@@ -152,7 +153,7 @@ const UndoProductionModal: React.FC<UndoProductionModalProps> = ({
                                     className="bg-gray-50 dark:bg-gray-700/50 p-4 rounded-lg flex flex-col sm:flex-row sm:items-center justify-between gap-4 border border-gray-200 dark:border-gray-700"
                                 >
                                     <div className="flex-1">
-                                        <h4 className="font-medium text-gray-900 dark:text-white">{item.product_name}</h4>
+                                        <h4 className="font-medium text-gray-900 dark:text-white">{item.product_name}<ProductCode productId={item.product_id} /></h4>
                                         <ProductPathLabel item={item as unknown as Record<string,unknown>}/>
                                         <div className="text-sm text-gray-500 dark:text-gray-400 mt-1 space-y-1">
                                             <p>Quantity: <span className="font-medium text-gray-700 dark:text-gray-300">{item.quantity_produced}</span></p>

@@ -1,3 +1,4 @@
+import ProductCode from '../components/ProductCode';
 import {usesDensityLayer,layerOverrides} from '../utils/materialLayers';
 import GroupedProductList from '../components/GroupedProductList';
 import React, { useState, useEffect } from 'react';
@@ -61,7 +62,7 @@ const CostingCard: React.FC<CostingCardProps> = ({
       <div className="bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-4">
         <div className="flex items-start justify-between">
           <div>
-            <h3 className="text-lg font-bold text-white leading-tight">{product.product_name}</h3>
+            <h3 className="text-lg font-bold text-white leading-tight">{product.product_name}<ProductCode productId={product.product_id} /></h3>
             <p className="text-orange-100 text-xs mt-0.5">
               Created: {formatApiDate(product.created_at, 'd MMM yyyy')}
             </p>
@@ -290,7 +291,7 @@ const EditQtyModal: React.FC<EditQtyModalProps> = ({ product, onClose, onSuccess
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-200">
           <div>
             <h2 className="text-lg font-bold text-gray-900">Edit Material Quantities</h2>
-            <p className="text-sm text-gray-500 mt-0.5">{product.product_name}</p>
+            <p className="text-sm text-gray-500 mt-0.5">{product.product_name}<ProductCode productId={product.product_id} /></p>
           </div>
           <button onClick={onClose} className="p-2 hover:bg-gray-100 rounded-lg transition-colors">
             <X className="h-5 w-5 text-gray-500" />

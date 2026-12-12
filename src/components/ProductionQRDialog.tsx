@@ -1,3 +1,4 @@
+import ProductCode from './ProductCode';
 import UnitPrintLabel from './UnitPrintLabel';
 import {useState,useRef} from 'react';
 import {AxiosError} from 'axios';
@@ -49,7 +50,7 @@ export default function ProductionQRDialog({entry,onClose}:{entry:ProductionResp
  return <div className="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-label="Print production QR labels">
   <div className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white rounded-xl p-6 w-full max-w-lg max-h-[90vh] overflow-y-auto">
    <h3 className="text-xl font-bold">Do you need QR labels?</h3>
-   <p className="mt-2">{entry.product_name}</p><p className="mt-1 text-sm">Production saved · {count} units · {count} unique stickers</p>
+   <p className="mt-2">{entry.product_name}<ProductCode productId={entry.product_id} /></p><p className="mt-1 text-sm">Production saved · {count} units · {count} unique stickers</p>
    {!choice?<div className="mt-5 flex gap-3"><button type="button" className="bg-indigo-600 text-white px-4 py-2 rounded" onClick={()=>setChoice(true)}>Yes, print QR labels</button><button type="button" className="border px-4 py-2 rounded" onClick={onClose}>No, skip QR</button></div>:<>
     <p className="text-sm text-gray-500 mt-3">Confirm the sticker values. Quantity comes from this production entry. Sticker size: 89 × 45 mm.</p>
     <div className="grid gap-3 mt-4">{([['commodity','Commodity'],['quality','Quality'],['size','Size in inches'],['manufacturing_month','Manufacturing month'],['mrp','MRP including taxes']] as const).map(([key,title])=><label key={key} className="text-sm font-medium">{title}<input required type={key==='manufacturing_month'?'month':key==='mrp'?'number':'text'} min={key==='mrp'?'0.01':undefined} step={key==='mrp'?'0.01':undefined} value={details[key]} disabled={locked||busy||(key==='size'&&!!entry.custom_size)} onChange={e=>setDetails({...details,[key]:e.target.value})} className="block w-full mt-1 border rounded p-2 bg-white text-gray-900 disabled:bg-gray-100"/></label>)}</div>
