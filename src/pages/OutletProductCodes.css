@@ -1,0 +1,38 @@
+@media print {
+  body:has(.outlet-code-sheet) header,
+  .outlet-code-controls {
+    display: none !important;
+  }
+
+  body:has(.outlet-code-sheet),
+  body:has(.outlet-code-sheet) #root > div,
+  .inventory-main:has(.outlet-code-sheet),
+  .outlet-code-report {
+    background: #fff !important;
+    color: #000 !important;
+    max-width: none;
+    min-height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+  }
+
+  .outlet-code-table thead {
+    display: table-header-group;
+  }
+
+  .outlet-code-table th,
+  .outlet-code-table td {
+    padding: 4pt 7pt;
+    border-bottom: 0.5pt solid #aaa;
+  }
+
+  .outlet-code-table tr {
+    break-inside: avoid;
+  }
+
+  .outlet-code-group {
+    break-after: avoid;
+  }
+}

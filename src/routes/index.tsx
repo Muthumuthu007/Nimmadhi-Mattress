@@ -6,6 +6,7 @@ import GRN from '../pages/GRN';
 import Inventory from '../pages/Inventory';
 import Production from '../pages/Production';
 import FactoryQrStock from '../pages/FactoryQrStock';
+import OutletProductCodes from '../pages/OutletProductCodes';
 import Costing from '../pages/Costing';
 import Dispatched from '../pages/Dispatched';
 import Reports from '../pages/Reports';
@@ -137,6 +138,7 @@ export const router = createBrowserRouter([
         ),
       },
       { path: 'factory-stock', element: <PermissionGuard permission="production"><FactoryQrStock /></PermissionGuard> },
+      { path: 'outlet-product-codes', element: <PermissionGuard permission="production"><OutletProductCodes /></PermissionGuard> },
       {path: 'qr-reprints', element: <QRReprint />},
       {
         path: 'unit-tracking',
