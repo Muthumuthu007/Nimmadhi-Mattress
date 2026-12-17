@@ -47,7 +47,8 @@ const parseQty = (val: string | number): number => {
 interface CostingCardProps {
   product: CastingProductResponse;
   materials:CostMaterial[];
-  onMove: (id: string) => void;
+  groups?: {id: string; name: string}[];
+  onMove: (id: string, groupId: string) => void;
   onMoveToProducts?: (id: string) => void;
   onEdit: (product: CastingProductResponse) => void;
   onDelete: (id: string, name: string) => void;
@@ -55,9 +56,12 @@ interface CostingCardProps {
 }
 
 const CostingCard: React.FC<CostingCardProps> = ({
-  product, materials, onMove, onMoveToProducts, onEdit, onDelete, isMoving = false,
+  product, materials, groups = [], onMove, onMoveToProducts, onEdit, onDelete, isMoving = false,
 }) => {
   const [expanded, setExpanded] = useState(false);
+  const [showGroupChoice, setShowGroupChoice] = useState(false);
+  const [chosenGroup, setChosenGroup] = useState('');
+  const savedGroup = groups.find(group => group.id === product.group_id);
   const materialEntries = Object.entries(product.stock_needed ?? {});
   const visibleMaterials = expanded ? materialEntries : materialEntries.slice(0, 4);
 
@@ -170,10 +174,24 @@ const CostingCard: React.FC<CostingCardProps> = ({
           </button>
         </div>
       ))}
+      {!product.is_custom_production_record && showGroupChoice && (
+        <label className="mx-5 mb-3 grid gap-1 text-sm font-medium text-gray-700">
+          Production subgroup
+          <select className="rounded border p-2" value={chosenGroup} disabled={isMoving}
+            onChange={event => setChosenGroup(event.target.value)}>
+            <option value="">Choose a subgroup</option>
+            {groups.map(group => <option key={group.id} value={group.id}>{group.name}</option>)}
+          </select>
+        </label>
+      )}
       {!product.is_custom_production_record && <div className="px-5 pb-4 pt-1 grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button
-          onClick={() => onMove(product.product_id)}
-          disabled={isMoving}
+          onClick={() => {
+            const groupId = showGroupChoice ? chosenGroup : savedGroup?.id;
+            if (groupId) onMove(product.product_id, groupId);
+            else setShowGroupChoice(true);
+          }}
+          disabled={isMoving || (showGroupChoice && !chosenGroup)}
           className={`col-span-1 flex items-center justify-center gap-1 py-2 bg-green-600 hover:bg-green-700 text-white text-xs font-semibold rounded-lg transition-colors shadow-sm ${isMoving ? 'opacity-75 cursor-not-allowed' : ''}`}
         >
           {isMoving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <ArrowRight className="h-3.5 w-3.5" />}
@@ -943,7 +961,9 @@ const CreateDrawer: React.FC<CreateDrawerProps> = ({ username, onClose, onSucces
 const Costing: React.FC = () => {
   const location = useLocation();
   const { user, isAdmin, hasPermission } = useAuth();
-  const { fetchProducts } = useProducts();
+  const { fetchProducts, groupedProducts } = useProducts();
+  const productionGroups = groupedProducts.flatMap(group => group.groupId && group.groupKind !== 'MAIN'
+    ? [{id: group.groupId, name: group.groupName}] : []);
 
   const [costMaterials,setCostMaterials]=useState<CostMaterial[]>([]);
   useEffect(()=>{let active=true;apiClient.post('/api/stock/inventory/',{}).then(response=>{const data=response.data;const rows=Array.isArray(data)?data:(data.inventory || data.data?.inventory || []);if(active && Array.isArray(rows))setCostMaterials(rows.map(item=>({id:item.item_id,name:item.name,unit:item.unit})));}).catch(()=>{ /* Saved amounts remain visible if metadata is unavailable. */ });return ()=>{active=false;};},[]);
@@ -989,13 +1009,14 @@ const Costing: React.FC = () => {
     }
   }, [success, error]);
 
-  const handleMoveToProduction = async (productId: string) => {
+  const handleMoveToProduction = async (productId: string, groupId: string) => {
     setMovingProductId(productId);
     setError(null);
     try {
-      const res = await moveToProduction({ operation: 'MoveToProduction', product_id: productId, username: user.username });
+      const res = await moveToProduction({ operation: 'MoveToProduction', product_id: productId, group_id: groupId, username: user.username });
       if (res.message?.toLowerCase().includes('success')) {
         setSuccess('Product moved to production successfully');
+        void fetchProducts().catch(() => undefined);
         setCastings(prev => prev.filter(c => c.product_id !== productId));
       } else {
         setError('Failed to move product to production');
@@ -1154,6 +1175,7 @@ const Costing: React.FC = () => {
               materials={costMaterials}
               key={product.product_id}
               product={product}
+              groups={productionGroups}
               onMove={handleMoveToProduction}
               onMoveToProducts={isAdmin || hasPermission('production') ? handleMoveToProducts : undefined}
               onEdit={setEditTarget}

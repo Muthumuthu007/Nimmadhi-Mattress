@@ -214,6 +214,7 @@ export async function updateCastingQuantities(
 export interface MoveToProductionPayload {
   operation: string;
   product_id: string;
+  group_id: string;
   username: string;
 }
 
