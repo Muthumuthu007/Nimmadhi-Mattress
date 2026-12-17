@@ -1,3 +1,4 @@
+import FactoryDispatchReport from '../components/FactoryDispatchReport';
 import ProductCode from '../components/ProductCode';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
 import { Html5Qrcode, Html5QrcodeSupportedFormats } from 'html5-qrcode';
@@ -31,6 +32,7 @@ function readUnitId(raw: string) {
 }
 
 export default function FactoryQrStock() {
+  const [showReport, setShowReport] = useState(false);
   const [stock, setStock] = useState<Stock | null>(null);
   const [stockError, setStockError] = useState('');
   const [refreshing, setRefreshing] = useState(false);
@@ -142,11 +144,17 @@ export default function FactoryQrStock() {
   return <main className="space-y-6 text-gray-900 dark:text-gray-100">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">Factory Stock</h1>
-      <button type="button" onClick={() => void refresh()} disabled={refreshing || busy}
-        className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 disabled:opacity-50">
-        <RefreshCw size={16} />{refreshing ? 'Refreshing…' : 'Refresh stock'}
-      </button>
+      <div className="flex flex-wrap gap-2">
+        <button type="button" onClick={() => setShowReport(value => !value)} aria-expanded={showReport}
+          className="rounded-lg border px-3 py-2">{showReport ? 'Hide movement history' : 'Factory QR Movement History'}</button>
+        <button type="button" onClick={() => void refresh()} disabled={refreshing || busy}
+          className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 disabled:opacity-50">
+          <RefreshCw size={16} />{refreshing ? 'Refreshing…' : 'Refresh stock'}
+        </button>
+      </div>
     </header>
+
+    {showReport && <FactoryDispatchReport />}
 
     <section className="space-y-3 rounded-xl border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <h2 className="text-lg font-semibold">Scan factory dispatch</h2>
