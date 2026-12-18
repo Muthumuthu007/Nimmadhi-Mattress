@@ -137,7 +137,7 @@ export const router = createBrowserRouter([
           </PermissionGuard>
         ),
       },
-      { path: 'factory-stock', element: <PermissionGuard permission="production"><FactoryQrStock /></PermissionGuard> },
+      { path: 'factory-stock', element: <FactoryQrStock /> },
       { path: 'outlet-product-codes', element: <PermissionGuard permission="production"><OutletProductCodes /></PermissionGuard> },
       {path: 'qr-reprints', element: <QRReprint />},
       {
