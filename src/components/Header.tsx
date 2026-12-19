@@ -9,8 +9,7 @@ import logo from '../assets/logo.png';
 import { useAuth } from '../contexts/AuthContext';
 import { usePermissions } from '../contexts/PermissionContext';
 import { ThemeToggle } from './ThemeToggle';
-
-// ─── Nav link definition ──────────────────────────────────────────────────────
+import './Header.css';
 
 interface NavItem {
   to: string;
@@ -20,39 +19,38 @@ interface NavItem {
   visible: boolean;
 }
 
-// ─── Component ────────────────────────────────────────────────────────────────
-
 export const Header = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { logout, isAdmin, hasPermission, isAuthenticated } = useAuth();
   const { isDispatchedPageVisible } = usePermissions();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const menuRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDialogElement>(null);
 
-  // Close mobile menu on route change
+  function closeMenu() {
+    menuRef.current?.close();
+    setIsMenuOpen(false);
+  }
+
+  function openMenu() {
+    menuRef.current?.showModal();
+    setIsMenuOpen(true);
+  }
+
   useEffect(() => {
+    menuRef.current?.close();
     setIsMenuOpen(false);
   }, [location.pathname]);
 
-  // Close on outside click
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
-        setIsMenuOpen(false);
-      }
-    };
-    if (isMenuOpen) document.addEventListener('mousedown', handleClick);
-    return () => document.removeEventListener('mousedown', handleClick);
-  }, [isMenuOpen]);
-
-  // Prevent body scroll when mobile menu is open
-  useEffect(() => {
-    document.body.style.overflow = isMenuOpen ? 'hidden' : '';
-    return () => { document.body.style.overflow = ''; };
+    if (!isMenuOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = previousOverflow; };
   }, [isMenuOpen]);
 
   const handleLogout = () => {
+    closeMenu();
     logout();
     navigate('/login');
   };
@@ -73,151 +71,74 @@ export const Header = () => {
     { to: '/dashboard/reports',    label: 'Reports',    icon: <FileText className="h-4 w-4" />, visible: hasPermission('reports') },
   ];
 
-  const desktopLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex shrink-0 items-center gap-1.5 px-2.5 py-2 rounded-lg text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+  const moduleLinkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
       isActive
-        ? 'bg-white/20 text-white shadow-sm'
-        : 'text-white/90 hover:bg-white/10 hover:text-white'
-    }`;
-
-  const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium transition-all duration-200 ${
-      isActive
-        ? 'bg-white/20 text-white'
-        : 'text-white/80 hover:bg-white/10 hover:text-white'
+        ? 'bg-primary-100 text-gray-950 dark:bg-white/15 dark:text-white'
+        : 'text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-white/10'
     }`;
 
   return (
     <>
-      <header
-        ref={menuRef}
-        className="bg-primary dark:bg-gray-800 shadow-lg transition-colors border-b-2 border-primary-600 dark:border-primary-500 relative z-40"
-      >
-        <div className="mx-auto w-full px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-
-            {/* ── Logo ── */}
-            <div className="flex-shrink-0">
-              <img src={logo} alt="Nimmadhi Mattress Logo" className="h-14 w-auto" />
-            </div>
-
-            {/* ── Desktop Navigation ── */}
-            <nav className="hidden xl:flex min-w-0 items-center gap-1 flex-1 justify-end">
-              {/* Main links */}
-              <div className="flex min-w-0 items-center gap-0.5 lg:gap-1 flex-nowrap overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {navItems.filter(n => n.visible).map(item => (
-                  <NavLink
-                    key={item.to}
-                    to={item.to}
-                    end={item.end}
-                    className={desktopLinkClass}
-                    title={item.label}
-                    aria-label={item.label}
-                  >
-                    {item.icon}
-                    <span className="hidden 2xl:inline">{item.label}</span>
-                  </NavLink>
-                ))}
-              </div>
-
-              {/* Separator */}
-              <div className="h-8 w-px bg-white/20 mx-2 lg:mx-3 shrink-0" />
-
-              {/* Admin + ThemeToggle + Logout */}
-              <div className="flex items-center gap-0.5 lg:gap-1">
-                {isAdmin && (
-                  <NavLink to="/admin" className={desktopLinkClass}>
-                    <Shield className="h-4 w-4" />
-                    <span className="hidden 2xl:inline">Admin</span>
-                  </NavLink>
-                )}
-
-                <div className="scale-75 lg:scale-90">
-                  <ThemeToggle />
-                </div>
-
-                <button
-                  onClick={handleLogout}
-                  aria-label="Logout"
-                  className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-sm font-medium text-white/90 hover:bg-red-500/20 hover:text-white transition-all duration-200"
-                >
-                  <LogOut className="h-4 w-4" />
-                  <span className="hidden 2xl:inline">Logout</span>
-                </button>
-              </div>
-            </nav>
-
-            {/* ── Mobile: ThemeToggle + Hamburger ── */}
-            <div className="flex items-center gap-2 xl:hidden">
-              <div className="scale-75">
-                <ThemeToggle />
-              </div>
-              <button
-                onClick={() => setIsMenuOpen(prev => !prev)}
-                aria-label={isMenuOpen ? 'Close menu' : 'Open menu'}
-                aria-expanded={isMenuOpen}
-                className="p-2 rounded-lg text-white/90 hover:bg-white/10 hover:text-white transition-colors"
-              >
-                {isMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
-              </button>
-            </div>
+      <header className="relative z-40 border-b-2 border-primary-600 bg-primary shadow-lg transition-colors dark:border-primary-500 dark:bg-gray-800">
+        <div className="mx-auto flex min-h-16 w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+          <div className="flex min-w-0 items-center gap-3 sm:gap-5">
+            <button
+              type="button"
+              onClick={openMenu}
+              aria-expanded={isMenuOpen}
+              aria-controls="inventory-modules"
+              aria-haspopup="dialog"
+              className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-white/30 px-3 py-2 text-sm font-semibold text-white hover:bg-white/15 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+              Modules
+            </button>
+            <img src={logo} alt="Nimmadhi Mattress" className="h-11 min-w-0 object-contain sm:h-14" />
+          </div>
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <div className="scale-75 sm:scale-90"><ThemeToggle /></div>
+            <button type="button" onClick={handleLogout} aria-label="Logout" title="Logout"
+              className="inline-flex items-center gap-2 rounded-lg p-2 text-sm font-medium text-white hover:bg-white/15">
+              <LogOut className="h-5 w-5" aria-hidden="true" />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
           </div>
         </div>
+      </header>
 
-        {/* ── Mobile Slide-Down Menu ── */}
-        <div
-          hidden={!isMenuOpen}
-          className={`xl:hidden overflow-hidden transition-all duration-300 ease-in-out ${
-            isMenuOpen ? 'max-h-[calc(100dvh-4rem)] overflow-y-auto opacity-100' : 'max-h-0 opacity-0'
-          }`}
-        >
-          <nav className="px-4 pt-2 pb-4 space-y-1 border-t border-white/10">
-            {navItems.filter(n => n.visible).map(item => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end={item.end}
-                className={mobileLinkClass}
-                onClick={() => setIsMenuOpen(false)}
-              >
+      <dialog
+        id="inventory-modules"
+        ref={menuRef}
+        aria-labelledby="inventory-modules-title"
+        onClose={() => { if (!menuRef.current?.open) setIsMenuOpen(false); }}
+        onClick={event => { if (event.target === event.currentTarget) closeMenu(); }}
+        className="fixed inset-y-0 left-0 right-auto m-0 h-dvh max-h-none w-80 max-w-[90vw] overflow-hidden border-0 bg-white p-0 text-gray-900 shadow-2xl backdrop:bg-gray-950/50 dark:bg-gray-800 dark:text-white"
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex shrink-0 items-center justify-between border-b border-gray-200 px-5 py-4 dark:border-gray-700">
+            <h2 id="inventory-modules-title" className="text-lg font-semibold">Inventory Modules</h2>
+            <button type="button" onClick={closeMenu} aria-label="Close modules"
+              className="rounded-lg p-2 hover:bg-gray-100 dark:hover:bg-white/10">
+              <X className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+          <nav aria-label="Inventory modules" className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-3">
+            {navItems.filter(item => item.visible).map(item => (
+              <NavLink key={item.to} to={item.to} end={item.end} className={moduleLinkClass} onClick={closeMenu}>
                 {item.icon}
                 {item.label}
               </NavLink>
             ))}
-
             {isAdmin && (
-              <NavLink
-                to="/admin"
-                className={mobileLinkClass}
-                onClick={() => setIsMenuOpen(false)}
-              >
-                <Shield className="h-4 w-4" />
+              <NavLink to="/admin" end className={moduleLinkClass} onClick={closeMenu}>
+                <Shield className="h-4 w-4" aria-hidden="true" />
                 Admin Panel
               </NavLink>
             )}
-
-            {/* Divider */}
-            <div className="border-t border-white/10 my-2" />
-
-            <button
-              onClick={() => { handleLogout(); setIsMenuOpen(false); }}
-              className="w-full flex items-center gap-3 px-4 py-3 rounded-xl text-base font-medium text-white/80 hover:bg-red-500/20 hover:text-white transition-all duration-200"
-            >
-              <LogOut className="h-4 w-4" />
-              Logout
-            </button>
           </nav>
         </div>
-      </header>
-
-      {/* ── Backdrop overlay for mobile ── */}
-      {isMenuOpen && (
-        <div
-          className="fixed inset-0 z-30 bg-black/40 backdrop-blur-sm xl:hidden"
-          onClick={() => setIsMenuOpen(false)}
-          aria-hidden="true"
-        />
-      )}
+      </dialog>
     </>
   );
 };

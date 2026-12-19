@@ -141,7 +141,7 @@ export default function FactoryQrStock() {
     `${row.product_name} ${row.custom_size}`.toLowerCase().includes(filter.trim().toLowerCase()),
   ) ?? [];
 
-  return <main className="space-y-6 text-gray-900 dark:text-gray-100">
+  return <div className="min-w-0 space-y-6 text-gray-900 dark:text-gray-100">
     <header className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">Factory Stock</h1>
       <div className="flex flex-wrap gap-2">
@@ -159,7 +159,7 @@ export default function FactoryQrStock() {
     <section className="space-y-3 rounded-xl border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <h2 className="text-lg font-semibold">Scan factory dispatch</h2>
       <p className="text-sm text-gray-600 dark:text-gray-300">Scan each label as the unit leaves the factory. Units reserved for a Sales load must be dispatched through that load.</p>
-      <form onSubmit={submit} className="grid gap-3 md:grid-cols-[minmax(12rem,1fr)_auto] md:items-end">
+      <form onSubmit={submit} className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end">
         <label className="block min-w-0">
           <span className="text-sm font-medium">QR scan or unit ID</span>
           <input ref={scanInput} value={input} onChange={event => setInput(event.target.value)} disabled={busy}
@@ -167,11 +167,11 @@ export default function FactoryQrStock() {
         </label>
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={busy || !input.trim()}
-            className="flex-1 whitespace-nowrap rounded-lg bg-indigo-600 px-4 py-2 font-semibold text-white disabled:opacity-50">
+            className="w-full rounded-lg bg-indigo-600 sm:w-auto sm:flex-1 px-4 py-2 font-semibold text-white disabled:opacity-50">
             {busy ? 'Dispatching…' : 'Dispatch unit'}
           </button>
           <button type="button" onClick={() => { setError(''); lastCameraScan.current = ''; setCamera(!camera); }}
-            className="inline-flex flex-1 items-center justify-center gap-2 whitespace-nowrap rounded-lg border px-3 py-2">
+            className="inline-flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 sm:w-auto sm:flex-1">
             <Camera size={16} />{camera ? 'Stop camera' : 'Scan with camera'}
           </button>
         </div>
@@ -188,19 +188,19 @@ export default function FactoryQrStock() {
           <div><span className="block text-sm">Available to dispatch</span><strong className="text-xl">{stock?.available ?? '—'}</strong></div>
           <div><span className="block text-sm">Reserved for Sales</span><strong className="text-xl">{stock?.reserved ?? '—'}</strong></div>
         </div>
-        <label><span className="text-sm">Search products</span><input value={filter} onChange={event => setFilter(event.target.value)}
-          className="block rounded-lg border px-3 py-2 dark:bg-gray-700" /></label>
+        <label className="w-full sm:w-auto"><span className="text-sm">Search products</span><input value={filter} onChange={event => setFilter(event.target.value)}
+          className="block w-full rounded-lg border px-3 py-2 dark:bg-gray-700" /></label>
       </div>
       {stockError && <p role="alert" className="text-red-700 dark:text-red-300">{stockError} {stock && 'Showing the last loaded balance.'}</p>}
       {!stock && refreshing && <p role="status">Loading factory stock…</p>}
-      {stock && <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+      {stock && <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Factory stock balances"><table className="w-full text-left text-sm">
         <thead className="border-b"><tr><th className="p-2">Product</th><th className="p-2 text-right">Available</th><th className="p-2 text-right">Reserved</th><th className="p-2 text-right">At factory</th></tr></thead>
         <tbody>{rows.map(row => <tr key={`${row.product_id}:${row.custom_size}`} className="border-b dark:border-gray-700">
-          <td className="p-2">{row.product_name}<ProductCode productId={row.product_id} />{row.custom_size && <small className="block text-gray-500 dark:text-gray-300">Custom size {row.custom_size}</small>}</td>
+          <td className="min-w-32 p-2 [overflow-wrap:anywhere]">{row.product_name}<ProductCode productId={row.product_id} />{row.custom_size && <small className="block text-gray-500 dark:text-gray-300">Custom size {row.custom_size}</small>}</td>
           <td className="p-2 text-right">{row.available}</td><td className="p-2 text-right">{row.reserved}</td><td className="p-2 text-right">{row.available + row.reserved}</td>
         </tr>)}
         {!rows.length && <tr><td colSpan={4} className="p-4 text-center">{filter ? 'No matching products.' : 'No QR units are currently at the factory.'}</td></tr>}</tbody>
       </table></div>}
     </section>
-  </main>;
+  </div>;
 }

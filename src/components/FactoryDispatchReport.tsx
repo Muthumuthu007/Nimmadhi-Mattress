@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import ProductCode from './ProductCode';
 import { apiClient, handleApiError } from '../utils/api';
 
@@ -60,21 +61,28 @@ export default function FactoryDispatchReport() {
     <p className="text-sm text-gray-600 dark:text-gray-300">
       Units dispatched by Inventory QR scan. Dates and times are in IST.
     </p>
-    <div className="flex flex-wrap items-end gap-3">
-      <label className="text-sm font-medium">Period
-        <select value={period} onChange={event => setPeriod(event.target.value as Period)}
-          className="mt-1 block rounded-lg border px-3 py-2 dark:bg-gray-700">
-          <option value="daily">Daily</option>
-          <option value="weekly">Weekly</option>
-          <option value="monthly">Monthly</option>
-        </select>
+    <div className="grid gap-3 sm:grid-cols-[minmax(8rem,11rem)_minmax(10rem,13rem)_auto] sm:items-end sm:justify-start">
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium">
+        <span>Period</span>
+        <span className="relative block">
+          <select value={period} onChange={event => setPeriod(event.target.value as Period)}
+            className="block h-11 w-full appearance-none rounded-lg border border-gray-300 bg-white px-3 pr-9 dark:border-gray-500 dark:bg-gray-700">
+            <option value="daily">Daily</option>
+            <option value="weekly">Weekly</option>
+            <option value="monthly">Monthly</option>
+          </select>
+          <ChevronDown size={16} aria-hidden="true" className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2" />
+        </span>
       </label>
-      <label className="text-sm font-medium">Report date
+      <label className="grid min-w-0 gap-1.5 text-sm font-medium">
+        <span>Report date</span>
         <input type="date" value={date} onChange={event => setDate(event.target.value)}
-          className="mt-1 block rounded-lg border px-3 py-2 dark:bg-gray-700" />
+          className="block h-11 w-full min-w-0 appearance-none rounded-lg border border-gray-300 bg-white px-3 dark:border-gray-500 dark:bg-gray-700 dark:[color-scheme:dark]" />
       </label>
       <button type="button" onClick={() => setRevision(value => value + 1)} disabled={!date || loading}
-        className="rounded-lg border px-3 py-2 disabled:opacity-50">Refresh history</button>
+        className="inline-flex h-11 items-center justify-center rounded-lg border border-gray-300 px-4 text-sm font-medium hover:bg-gray-100 disabled:opacity-50 dark:border-gray-500 dark:hover:bg-gray-700">
+        Refresh history
+      </button>
     </div>
     {loading && <p role="status">Loading dispatches…</p>}
     {error && <p role="alert" className="text-red-700 dark:text-red-300">{error}</p>}
@@ -87,11 +95,11 @@ export default function FactoryDispatchReport() {
             <summary className="cursor-pointer font-medium">
               {product.product_name}<ProductCode productId={product.product_id} /> · {product.quantity} units
             </summary>
-            <div className="mt-2 overflow-x-auto">
+            <div className="mt-2 overflow-x-auto" role="region" tabIndex={0} aria-label="Dispatched QR units">
               <table className="w-full text-left text-sm">
                 <thead><tr><th className="p-2">QR unit ID</th><th className="p-2">Dispatched at</th><th className="p-2">Scanned by</th><th className="p-2">Destination</th></tr></thead>
                 <tbody>{product.units.map(unit => <tr key={unit.unit_id} className="border-t dark:border-gray-700">
-                  <td className="p-2">{unit.unit_id}</td>
+                  <td className="min-w-36 p-2 [overflow-wrap:anywhere]">{unit.unit_id}</td>
                   <td className="p-2 whitespace-nowrap">{scanTime.format(new Date(unit.dispatched_at))}</td>
                   <td className="p-2">{unit.dispatched_by || '—'}</td>
                   <td className="p-2">{unit.destination_id || 'Unassigned'}</td>

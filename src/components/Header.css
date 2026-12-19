@@ -1,0 +1,10 @@
+@media (prefers-reduced-motion: no-preference) {
+  #inventory-modules[open] {
+    animation: inventory-menu-enter 180ms ease-out;
+  }
+}
+
+@keyframes inventory-menu-enter {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(0); }
+}
