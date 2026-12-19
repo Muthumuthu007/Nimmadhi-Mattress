@@ -1,4 +1,3 @@
-import { useAuth } from '../contexts/AuthContext';
 import FactoryDispatchReport from '../components/FactoryDispatchReport';
 import ProductCode from '../components/ProductCode';
 import { FormEvent, useCallback, useEffect, useRef, useState } from 'react';
@@ -33,8 +32,6 @@ function readUnitId(raw: string) {
 }
 
 export default function FactoryQrStock() {
-  const { hasPermission } = useAuth();
-  const canViewReport = hasPermission('production');
   const [showReport, setShowReport] = useState(false);
   const [stock, setStock] = useState<Stock | null>(null);
   const [stockError, setStockError] = useState('');
@@ -148,8 +145,8 @@ export default function FactoryQrStock() {
     <header className="flex flex-wrap items-center justify-between gap-3">
       <h1 className="text-2xl font-bold">Factory Stock</h1>
       <div className="flex flex-wrap gap-2">
-        {canViewReport && <button type="button" onClick={() => setShowReport(value => !value)} aria-expanded={showReport}
-          className="rounded-lg border px-3 py-2">{showReport ? 'Hide movement history' : 'Factory QR Movement History'}</button>}
+        <button type="button" onClick={() => setShowReport(value => !value)} aria-expanded={showReport}
+          className="rounded-lg border px-3 py-2">{showReport ? 'Hide movement history' : 'Factory QR Movement History'}</button>
         <button type="button" onClick={() => void refresh()} disabled={refreshing || busy}
           className="inline-flex items-center gap-2 rounded-lg border px-3 py-2 disabled:opacity-50">
           <RefreshCw size={16} />{refreshing ? 'Refreshing…' : 'Refresh stock'}
@@ -157,7 +154,7 @@ export default function FactoryQrStock() {
       </div>
     </header>
 
-    {canViewReport && showReport && <FactoryDispatchReport />}
+    {showReport && <FactoryDispatchReport />}
 
     <section className="space-y-3 rounded-xl border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <h2 className="text-lg font-semibold">Scan factory dispatch</h2>
