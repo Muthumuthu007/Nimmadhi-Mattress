@@ -480,17 +480,16 @@ const GroupTree: React.FC = () => {
     const cardBase =
       'rounded-xl shadow-lg border border-lime-100 dark:border-gray-700 bg-gradient-to-br from-lime-50 to-white dark:from-gray-800 dark:to-gray-900 hover:shadow-xl transition-all duration-200';
     const headerBase =
-      'flex flex-col sm:flex-row sm:items-center justify-between rounded-t-xl border-b border-lime-200 dark:border-gray-600 bg-gradient-to-r from-lime-200 via-lime-100 to-white dark:from-gray-700 dark:via-gray-800 dark:to-gray-900';
+      'grid items-start gap-3 md:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] md:items-center md:gap-4 rounded-t-xl border-b border-lime-200 dark:border-gray-600 bg-gradient-to-r from-lime-200 via-lime-100 to-white dark:from-gray-700 dark:via-gray-800 dark:to-gray-900';
     const groupScale = isMainGroup ? 'px-4 sm:px-6 py-4' : 'px-3 sm:px-4 py-2';
-    const groupFont = isMainGroup ? 'text-lg sm:text-xl' : 'text-sm sm:text-base';
     const groupNameFont = isMainGroup ? 'font-extrabold' : 'font-bold';
     const groupIdFont = isMainGroup ? 'text-xs' : 'text-[10px]';
     const cardMargin = isMainGroup ? 'mb-6' : 'mb-3 ml-2 sm:ml-6';
     const actionBtn =
-      'flex items-center gap-1 text-xs font-semibold px-3 py-1 rounded-lg border shadow-sm transition';
+      'inline-flex min-h-10 min-w-0 items-center justify-center gap-1 rounded-lg border px-2 py-1 text-center text-xs font-semibold shadow-sm transition';
     const addSubgroupBtn = 'text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 hover:bg-green-100 dark:hover:bg-green-900/30 border-green-200 dark:border-green-800';
     const addMaterialBtn = 'text-blue-700 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 hover:bg-blue-100 dark:hover:bg-blue-900/30 border-blue-200 dark:border-blue-800';
-    const expandBtn = 'flex items-center justify-center w-8 h-8 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 shadow-sm hover:shadow';
+    const expandBtn = 'col-start-3 row-start-1 flex items-center justify-center w-10 h-10 shrink-0 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700 transition-all duration-200 shadow-sm hover:shadow';
 
     // Filter and sort items within this group
     const filteredItems = group.items; // Filtering is handled globally now
@@ -540,14 +539,15 @@ const GroupTree: React.FC = () => {
     return (
       <div key={groupKey} className={`${cardBase} ${cardMargin}`}>
         <div className={`${headerBase} ${groupScale}`}>
-          <div className="flex items-center gap-3">
-            <div>
+          <div className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2">
+            <div className="min-w-0 [overflow-wrap:anywhere]">
               <div className={`${groupNameFont} text-gray-900 dark:text-white`}>{group.group_name}</div>
               <div className={`${groupIdFont} text-gray-500 dark:text-gray-400`}>ID: {group.group_id || 'N/A'}</div>
             </div>
             {group.group_id && (
               <button
-                className="ml-2 text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-full p-1.5 transition shadow-sm"
+                type="button"
+                className="col-start-2 row-start-1 flex h-10 w-10 items-center justify-center text-red-600 hover:text-red-800 dark:text-red-400 dark:hover:text-red-300 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-full p-1.5 transition shadow-sm"
                 onClick={() => setGroupToDelete({ id: group.group_id!, name: group.group_name })}
                 title="Delete Group"
                 disabled={deleteGroupLoading === group.group_id}
@@ -559,46 +559,12 @@ const GroupTree: React.FC = () => {
                 )}
               </button>
             )}
-          </div>
-          <div className="flex flex-wrap items-center gap-2 mt-2 sm:mt-0">
-            {canOrganize && fullGroup.items.length > 0 && <button type="button" className="rounded border px-2 py-1 text-indigo-600 dark:text-indigo-300"
-              onClick={() => setPlacement({ mode: 'materials', group: fullGroup })}>Transfer materials</button>}
-            {canOrganize && group.group_id && <button type="button" className="rounded border px-2 py-1 text-indigo-600 dark:text-indigo-300"
-              onClick={() => setPlacement({ mode: 'group', group: fullGroup })}>Place group</button>}
-            {group.group_id && (
-              <>
-                <button
-                  className={`${actionBtn} ${addSubgroupBtn}`}
-                  style={{ fontSize: isMainGroup ? '0.85rem' : '0.75rem' }}
-                  onClick={() => setShowSubgroupForm({ parentId: group.group_id! })}
-                  title="Add Subgroup"
-                >
-                  <span className="hidden sm:inline">Add Subgroup</span>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-                </button>
-                <button
-                  className={`${actionBtn} ${addMaterialBtn}`}
-                  style={{ fontSize: isMainGroup ? '0.85rem' : '0.75rem' }}
-                  onClick={() => setShowMaterialForm({ groupId: group.group_id! })}
-                  title="Add Material"
-                >
-                  <span className="hidden sm:inline">Add Material</span>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
-                </button>
-                <button
-                  className={`${actionBtn} text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 border-gray-200 dark:border-gray-600`}
-                  onClick={() => handleDownloadGroupMaterials(group.group_name, group)}
-                  title={`Download '${group.group_name}' Inventory`}
-                >
-                  <span className="hidden sm:inline">Download</span>
-                  <Download size={18} />
-                </button>
-              </>
-            )}
             <button
               onClick={() => setExpandedGroups(prev => ({ ...prev, [groupKey]: !expanded }))}
-              className={`${expandBtn} ${groupFont}`}
-              title={expanded ? 'Collapse' : 'Expand'}
+              className={expandBtn}
+              type="button"
+              aria-expanded={expanded}
+              aria-label={`${expanded ? 'Collapse' : 'Expand'} ${group.group_name}`}
             >
               <svg
                 className={`w-4 h-4 text-gray-600 dark:text-gray-300 transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
@@ -610,6 +576,40 @@ const GroupTree: React.FC = () => {
                 <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
               </svg>
             </button>
+          </div>
+          <div className="grid min-w-0 grid-cols-2 gap-2 empty:hidden">
+            {canOrganize && fullGroup.items.length > 0 && <button type="button" className={`${actionBtn} col-start-1 row-start-1 border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-900/20 dark:text-indigo-300 dark:hover:bg-indigo-900/40`}
+              onClick={() => setPlacement({ mode: 'materials', group: fullGroup })}>Transfer materials</button>}
+            {canOrganize && group.group_id && <button type="button" className={`${actionBtn} col-start-2 row-start-1 border-indigo-200 bg-indigo-50 text-indigo-700 hover:bg-indigo-100 dark:border-indigo-800 dark:bg-indigo-900/20 dark:text-indigo-300 dark:hover:bg-indigo-900/40`}
+              onClick={() => setPlacement({ mode: 'group', group: fullGroup })}>Place group</button>}
+            {group.group_id && (
+              <>
+                <button
+                  className={`${actionBtn} ${addSubgroupBtn} ${canOrganize ? 'col-start-1 row-start-2' : ''}`}
+                  onClick={() => setShowSubgroupForm({ parentId: group.group_id! })}
+                  title="Add Subgroup"
+                >
+                  <span>Add Subgroup</span>
+                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
+                </button>
+                <button
+                  className={`${actionBtn} ${addMaterialBtn} ${canOrganize ? 'col-start-2 row-start-2' : ''}`}
+                  onClick={() => setShowMaterialForm({ groupId: group.group_id! })}
+                  title="Add Material"
+                >
+                  <span>Add Material</span>
+                  <svg className="w-4 h-4 shrink-0" fill="none" stroke="currentColor" strokeWidth="2" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" d="M12 4v16m8-8H4" /></svg>
+                </button>
+                <button
+                  className={`${actionBtn} ${canOrganize ? 'col-start-1 row-start-3' : ''} text-gray-600 dark:text-gray-300 bg-gray-50 dark:bg-gray-700 hover:bg-gray-100 dark:hover:bg-gray-600 border-gray-200 dark:border-gray-600`}
+                  onClick={() => handleDownloadGroupMaterials(group.group_name, group)}
+                  title={`Download '${group.group_name}' Inventory`}
+                >
+                  <span>Download</span>
+                  <Download size={16} className="shrink-0" />
+                </button>
+              </>
+            )}
           </div>
         </div>
         {expanded && (
