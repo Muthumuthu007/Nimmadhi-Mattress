@@ -16,7 +16,7 @@ import { ReportSkeleton } from '../components/skeletons/ReportSkeleton';
 import { formatApiDate, toTimestamp } from '../utils/dateUtils';
 
 
-const DispatchedMonthly = () => {
+const DispatchedMonthly = ({ backTo = '/dashboard/dispatched' }: { backTo?: string }) => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [fromDate, setFromDate] = useState<string>(formatApiDate(new Date(), 'yyyy-MM-01'));
@@ -164,7 +164,7 @@ const DispatchedMonthly = () => {
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-4">
             <button
-              onClick={() => navigate('/dashboard/dispatched')}
+              onClick={() => navigate(backTo)}
               className="p-2 bg-white/10 hover:bg-white/20 rounded-lg transition-colors"
             >
               <ArrowLeft className="h-5 w-5 text-white" />

@@ -66,12 +66,12 @@ const CostingCard: React.FC<CostingCardProps> = ({
   const visibleMaterials = expanded ? materialEntries : materialEntries.slice(0, 4);
 
   return (
-    <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col transition-shadow hover:shadow-md">
+    <div className="min-w-0 bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden flex flex-col transition-shadow hover:shadow-md">
       {!!product.manual_review_material_ids?.length && <p role="alert" className="p-4 bg-amber-50 text-amber-900">Review quantities: KG materials without density keep their manual quantities. {product.manual_review_material_ids.map(id => materials.find(m => m.id === id)?.name || id).join(', ')}</p>}
       {/* Card Header */}
-      <div className="bg-gradient-to-r from-orange-500 to-amber-500 px-5 py-4">
-        <div className="flex items-start justify-between">
-          <div>
+      <div className="bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-3 sm:px-5">
+        <div className="flex flex-wrap items-start justify-between gap-2">
+          <div className="min-w-0 break-words">
             <h3 className="text-lg font-bold text-white leading-tight">{product.product_name}{product.catalogue_product_code && <small className="ml-1 whitespace-nowrap">({product.catalogue_product_code})</small>}</h3>
             <p className="text-orange-100 text-xs mt-0.5">
               Created: {formatApiDate(product.created_at, 'd MMM yyyy')}
@@ -82,9 +82,9 @@ const CostingCard: React.FC<CostingCardProps> = ({
       </div>
 
       {/* Body */}
-      <div className="p-5 flex-1 space-y-4">
+      <div className="grid gap-4 p-4 sm:px-5 md:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] md:gap-x-6">
         {product.is_custom_production_record && (
-          <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-gray-700 space-y-1">
+          <div className="rounded-lg bg-amber-50 border border-amber-200 p-3 text-sm text-gray-700 space-y-1 md:col-span-2">
             <p className="font-semibold">Custom-size production</p>
             <p>Original product: {product.source_product_name}</p>
             <p>Custom size: {product.custom_size?.length} × {product.custom_size?.width} × {product.custom_size?.height} inches</p>
@@ -94,44 +94,45 @@ const CostingCard: React.FC<CostingCardProps> = ({
           </div>
         )}
         {/* Materials — Backend Calculated */}
-        <div>
-          <div className="flex items-center gap-1.5 mb-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Materials</span>
-            <span className="text-xs text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-medium">{product.is_custom_production_record ? 'Saved calculation' : 'Current material rates'}</span>
+        <div className="min-w-0 space-y-3">
+          <div>
+            <div className="flex items-center gap-1.5 mb-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-gray-400">Materials</span>
+              <span className="text-xs text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded font-medium">{product.is_custom_production_record ? 'Saved calculation' : 'Current material rates'}</span>
+            </div>
+            {materialEntries.length === 0 ? (
+              <p className="text-sm text-gray-400 italic">No materials calculated</p>
+            ) : (
+              <div className="space-y-1">
+                {visibleMaterials.map(([name, qty]) => (
+                  <MaterialCostLine key={name} materialKey={name} quantity={qty} amount={product.production_cost_breakdown?.[name]} layerMm={product.material_layers_mm?.[name]} materials={materials}/>
+                ))}
+                {materialEntries.length > 4 && (
+                  <button
+                    type="button"
+                    onClick={() => setExpanded(!expanded)}
+                    className="text-xs text-amber-600 hover:text-amber-700 font-semibold mt-1 flex items-center gap-0.5"
+                  >
+                    {expanded ? 'Show less' : `+${materialEntries.length - 4} more`}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-          {materialEntries.length === 0 ? (
-            <p className="text-sm text-gray-400 italic">No materials calculated</p>
-          ) : (
-            <div className="space-y-1">
-              {visibleMaterials.map(([name, qty]) => (
-                <MaterialCostLine key={name} materialKey={name} quantity={qty} amount={product.production_cost_breakdown?.[name]} layerMm={product.material_layers_mm?.[name]} materials={materials}/>
 
-              ))}
-              {materialEntries.length > 4 && (
-                <button
-                  type="button"
-                  onClick={() => setExpanded(!expanded)}
-                  className="text-xs text-amber-600 hover:text-amber-700 font-semibold mt-1 flex items-center gap-0.5"
-                >
-                  {expanded ? 'Show less' : `+${materialEntries.length - 4} more`}
-                </button>
-              )}
+          {/* Max Producible */}
+          {product.max_produce !== undefined && (
+            <div className="flex items-center justify-between bg-green-50 rounded-lg px-3 py-2">
+              <span className="text-xs font-semibold text-green-700">Max Producible</span>
+              <span className="text-sm font-bold text-green-800">{product.max_produce.toLocaleString('en-IN')}</span>
             </div>
           )}
+
+          <p className="text-xs text-gray-500">{product.is_custom_production_record ? 'Rates shown are those used in this saved production. Current purchase rates may differ.' : 'This estimate uses current material rates. Completed production records keep their saved costs.'}</p>
+          {!!product.cost_missing_material_ids?.length && <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Estimate incomplete: {product.cost_missing_material_ids.length} required material(s) are missing from inventory. Review the materials before production.</p>}
         </div>
-
-        {/* Max Producible */}
-        {product.max_produce !== undefined && (
-          <div className="flex items-center justify-between bg-green-50 rounded-lg px-3 py-2">
-            <span className="text-xs font-semibold text-green-700">Max Producible</span>
-            <span className="text-sm font-bold text-green-800">{product.max_produce.toLocaleString('en-IN')}</span>
-          </div>
-        )}
-
-        <p className="text-xs text-gray-500">{product.is_custom_production_record ? 'Rates shown are those used in this saved production. Current purchase rates may differ.' : 'This estimate uses current material rates. Completed production records keep their saved costs.'}</p>
-        {!!product.cost_missing_material_ids?.length && <p role="alert" className="rounded border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Estimate incomplete: {product.cost_missing_material_ids.length} required material(s) are missing from inventory. Review the materials before production.</p>}
         {/* Cost Breakdown */}
-        <div>
+        <div className="min-w-0 border-t border-gray-200 pt-4 md:border-l md:border-t-0 md:pl-6 md:pt-0">
           <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-2">Cost Breakdown</p>
           <div className="space-y-1 text-sm text-gray-600">
             <div className="flex justify-between">
@@ -151,7 +152,7 @@ const CostingCard: React.FC<CostingCardProps> = ({
               <span className="font-medium">{formatMoney(product.wastage_amount)}</span>
             </div>
           </div>
-          <div className="mt-3 pt-3 border-t border-dashed border-gray-200 flex justify-between items-center">
+          <div className="mt-3 pt-3 border-t border-dashed border-gray-200 flex flex-wrap justify-between items-center gap-2">
             <span className="font-bold text-gray-700">{product.is_custom_production_record ? 'Cost per finished unit' : 'Total Est. Cost'}</span>
             <span className="text-xl font-bold text-green-600">{product.cost_missing_material_ids?.length ? 'Incomplete' : formatMoney(product.total_cost)}</span>
           </div>
@@ -1169,21 +1170,19 @@ const Costing: React.FC = () => {
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-          <GroupedProductList items={filteredCastings} contentClassName="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6" renderItem={product => (
-            <CostingCard
-              materials={costMaterials}
-              key={product.product_id}
-              product={product}
-              groups={productionGroups}
-              onMove={handleMoveToProduction}
-              onMoveToProducts={isAdmin || hasPermission('production') ? handleMoveToProducts : undefined}
-              onEdit={setEditTarget}
-              onDelete={(id, name) => setDeleteTarget({ id, name })}
-              isMoving={movingProductId === product.product_id}
-            />
-          )}/>
-        </div>
+        <GroupedProductList items={filteredCastings} contentClassName="grid gap-4" renderItem={product => (
+          <CostingCard
+            materials={costMaterials}
+            key={product.product_id}
+            product={product}
+            groups={productionGroups}
+            onMove={handleMoveToProduction}
+            onMoveToProducts={isAdmin || hasPermission('production') ? handleMoveToProducts : undefined}
+            onEdit={setEditTarget}
+            onDelete={(id, name) => setDeleteTarget({ id, name })}
+            isMoving={movingProductId === product.product_id}
+          />
+        )} />
       )}
 
       {/* Create Drawer */}

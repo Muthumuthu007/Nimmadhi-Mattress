@@ -204,6 +204,20 @@ export const router = createBrowserRouter([
             element: <Reports />,
           },
           {
+            path: 'dispatch',
+            element: (
+              <PermissionGuard permission="dispatch">
+                <Outlet />
+              </PermissionGuard>
+            ),
+            children: [
+              { index: true, element: <Navigate to="/dashboard/reports" replace /> },
+              { path: 'daily', element: <DispatchedDaily backTo="/dashboard/reports" /> },
+              { path: 'weekly', element: <DispatchedWeekly backTo="/dashboard/reports" /> },
+              { path: 'monthly', element: <DispatchedMonthly backTo="/dashboard/reports" /> },
+            ],
+          },
+          {
             path: 'daily',
             element: <DailyReport />,
           },

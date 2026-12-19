@@ -213,17 +213,15 @@ const Inventory = () => {
 
   return (
     <div className="space-y-6">
-      {/* HEADER - Enhanced with gradient */}
-      <div className="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 dark:from-emerald-800 dark:via-teal-800 dark:to-cyan-800 rounded-2xl shadow-xl p-6 md:p-8">
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+      <header className="border-b border-gray-200 pb-4 dark:border-gray-700">
+        <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-white mb-2">Inventory Management</h1>
-            <p className="text-emerald-100 dark:text-emerald-200 text-sm md:text-base">Manage your stock, materials, and inventory levels</p>
+            <h1 className="text-2xl font-semibold tracking-tight text-gray-900 dark:text-white sm:text-3xl">Inventory Management</h1>
           </div>
-          <div className="flex flex-wrap gap-2 md:gap-3 w-full md:w-auto">
+          <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={() => setShowNewProduct(true)}
-              className="flex items-center gap-2 px-4 md:px-5 py-2.5 bg-white text-emerald-600 dark:text-emerald-700 rounded-xl font-medium shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base whitespace-nowrap"
+              className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-emerald-700 px-3 text-sm font-semibold text-white hover:bg-emerald-800 disabled:opacity-50"
               disabled={isLoading}
             >
               <Plus className="w-4 h-4" />
@@ -231,7 +229,7 @@ const Inventory = () => {
             </button>
             <button
               onClick={handleSaveOpeningStock}
-              className="flex items-center gap-2 px-4 md:px-5 py-2.5 bg-white/20 backdrop-blur-sm text-white rounded-xl font-medium shadow-lg hover:bg-white/30 hover:shadow-xl hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base whitespace-nowrap"
+              className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:text-gray-200 dark:hover:bg-gray-800"
               disabled={isSavingOpeningStock}
               title="Save Opening Stock"
             >
@@ -240,7 +238,7 @@ const Inventory = () => {
             </button>
             <button
               onClick={handleClosingStock}
-              className="flex items-center gap-2 px-4 md:px-5 py-2.5 bg-white/20 backdrop-blur-sm text-white rounded-xl font-medium shadow-lg hover:bg-white/30 hover:shadow-xl hover:scale-105 transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed text-sm md:text-base whitespace-nowrap"
+              className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:text-gray-200 dark:hover:bg-gray-800"
               disabled={isLoading}
             >
               <ArrowUpDown className="w-4 h-4" />
@@ -248,7 +246,7 @@ const Inventory = () => {
             </button>
             <button
               onClick={handleDownloadAllInventory}
-              className="flex items-center gap-2 px-4 md:px-5 py-2.5 bg-white/20 backdrop-blur-sm text-white rounded-xl font-medium shadow-lg hover:bg-white/30 hover:shadow-xl hover:scale-105 transition-all duration-200 text-sm md:text-base whitespace-nowrap"
+              className="inline-flex min-h-10 items-center gap-2 rounded-md px-3 text-sm font-medium text-gray-700 hover:bg-gray-100 disabled:opacity-50 dark:text-gray-200 dark:hover:bg-gray-800"
               title="Download Inventory Excel"
             >
               <Download className="w-4 h-4" />
@@ -256,7 +254,7 @@ const Inventory = () => {
             </button>
           </div>
         </div>
-      </div>
+      </header>
 
       <GroupTree />
       <DefectiveReport />

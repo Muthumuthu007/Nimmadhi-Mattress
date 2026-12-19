@@ -1,9 +1,13 @@
-import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Calendar, CalendarRange, FileText, TrendingDown, FileSpreadsheet } from 'lucide-react';
 
+import { useAuth } from '../contexts/AuthContext';
+import { usePermissions } from '../contexts/PermissionContext';
+
 const Reports = () => {
   const navigate = useNavigate();
+  const { hasPermission } = useAuth();
+  const { isDispatchedPageVisible } = usePermissions();
 
   const reportTypes = [
     {
@@ -32,6 +36,16 @@ const Reports = () => {
           path: '/dashboard/reports/monthly',
         },
       ]
+    },
+    {
+      title: 'Dispatch Report',
+      description: 'Review dispatched production records by period',
+      visible: isDispatchedPageVisible && hasPermission('dispatch'),
+      items: [
+        { id: 'daily-dispatch', title: 'Daily Dispatch', icon: Calendar, path: '/dashboard/reports/dispatch/daily' },
+        { id: 'weekly-dispatch', title: 'Weekly Dispatch', icon: CalendarRange, path: '/dashboard/reports/dispatch/weekly' },
+        { id: 'monthly-dispatch', title: 'Monthly Dispatch', icon: FileText, path: '/dashboard/reports/dispatch/monthly' },
+      ],
     },
     {
       title: 'Consumption Reports',
@@ -115,8 +129,8 @@ const Reports = () => {
         <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Reports</h1>
       </div>
 
-      {reportTypes.map((section, index) => (
-        <div key={index} className="space-y-4">
+      {reportTypes.filter(section => section.visible !== false).map(section => (
+        <div key={section.title} className="space-y-4">
           <div className="border-b border-gray-200 dark:border-gray-700 pb-2">
             <h2 className="text-xl font-semibold text-gray-900 dark:text-white">{section.title}</h2>
             <p className="text-gray-600 dark:text-gray-300">{section.description}</p>
@@ -139,9 +153,9 @@ const Reports = () => {
                       <h3 className="text-lg font-semibold text-gray-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                         {report.title}
                       </h3>
-                      <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">
-                        {report.description}
-                      </p>
+                      {report.description && (
+                        <p className="mt-1 text-sm text-gray-500 dark:text-gray-400">{report.description}</p>
+                      )}
                     </div>
                   </div>
                 </button>
