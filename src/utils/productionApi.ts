@@ -69,6 +69,7 @@ export interface ReplacementReturn {
     caseId: string; saleId: string; saleReferenceId: string; saleDate: string; billNo: string;
     productId: string; productName: string; replacementProductName: string; unitNumber: number;
     customerName: string; customerPhone: string; customerAddress: string; outletId: string; godownId: string;
+  returnRoute?: 'DIRECT_FACTORY' | null;
     reason: string; inspectionNotes: string; returnStatus: string; creditNoteId?: string; processingStatus?: string;
 }
 

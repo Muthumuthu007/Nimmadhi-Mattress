@@ -145,13 +145,13 @@ export default function CreditNote() {
 
       <section className="rounded-2xl border border-gray-200 bg-white p-4 shadow-sm sm:p-6 dark:border-gray-700 dark:bg-gray-800">
         <h2 className="text-lg font-semibold">Customer replacement returns</h2>
-        <p className="my-2 text-sm text-gray-600 dark:text-gray-300">Original beds returned through Godown. Physical receipt does not restore raw materials; review and confirm the credit note separately.</p>
+        <p className="my-2 text-sm text-gray-600 dark:text-gray-300">Original beds sent to Factory Inventory. Physical receipt does not restore raw materials; review and confirm the credit note separately.</p>
         <button onClick={loadReturns} disabled={submitting} className="rounded-lg border border-gray-300 px-3 py-2 hover:bg-gray-50 disabled:opacity-50 dark:border-gray-600 dark:hover:bg-gray-700">Refresh returns</button>
         <div className="mt-4 grid gap-4">{returns.length === 0 ? <p>No replacement returns.</p> : returns.map(entry => <article key={entry.caseId} className="min-w-0 break-words rounded-xl border border-gray-200 p-4 dark:border-gray-600">
           <h3 className="font-semibold">Returned bed: {entry.productName}<ProductCode productId={entry.productId} /></h3>
           <p>Replacement bed: {entry.replacementProductName}</p>
           <p>{entry.customerName} · {entry.customerPhone}<br/>{entry.customerAddress}</p>
-          <p>Invoice: {entry.billNo || entry.saleReferenceId} · {entry.saleDate} · Unit {entry.unitNumber}<br/>Outlet: {entry.outletId} · Godown: {entry.godownId}<br/>Case: {entry.caseId}</p>
+          <p>Invoice: {entry.billNo || entry.saleReferenceId} · {entry.saleDate} · Unit {entry.unitNumber}<br/>Outlet: {entry.outletId}{entry.returnRoute === 'DIRECT_FACTORY' ? ' · Direct to Factory' : entry.godownId ? ` · Godown: ${entry.godownId}` : ''}<br/>Case: {entry.caseId}</p>
           <p>Reason: {entry.reason}<br/>Inspection: {entry.inspectionNotes}</p>
           <p className="my-2 font-semibold">{entry.returnStatus.replace(/_/g, ' ')}{entry.creditNoteId ? ` · Credit note ${entry.creditNoteId}` : ''}</p>
           {entry.processingStatus === 'PROCESSING' ? <p role="status">Credit-note processing started. Do not create another note; ask the administrator to check completion if it remains pending.</p> : entry.returnStatus === 'TO_INVENTORY' ? <div className="grid gap-2"><label>Physical receipt inspection notes<input className="mt-1 w-full rounded border border-gray-300 bg-transparent p-2 dark:border-gray-500 dark:bg-gray-900" value={receiptNotes} onChange={event => setReceiptNotes(event.target.value)}/></label><button disabled={submitting || !receiptNotes.trim()} onClick={() => receiveReturn(entry)} className="rounded-lg bg-indigo-600 px-4 py-2 text-white">Confirm original bed received</button></div> : entry.returnStatus === 'AT_INVENTORY' ? <button disabled={submitting} onClick={() => {setReturnCase(entry); setProductId(entry.productId); setError('');}} className="rounded-lg bg-rose-600 px-4 py-2 text-white">Review raw materials for this return</button> : null}
