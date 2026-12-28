@@ -154,7 +154,7 @@ export default function FactoryQrStock() {
       </div>
     </header>
 
-    {showReport && <FactoryDispatchReport />}
+    {showReport && <FactoryDispatchReport onUndo={() => void refresh()} />}
 
     <section className="space-y-3 rounded-xl border bg-white p-4 dark:border-gray-700 dark:bg-gray-800">
       <h2 className="text-lg font-semibold">Scan factory dispatch</h2>

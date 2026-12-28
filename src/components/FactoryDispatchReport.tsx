@@ -7,6 +7,9 @@ type Period = 'daily' | 'weekly' | 'monthly';
 
 interface DispatchUnit {
   unit_id: string;
+  movement_id: string | null;
+  can_undo?: boolean;
+  status?: 'DISPATCHED' | 'UNDONE' | 'RECEIVED';
   dispatched_at: string;
   dispatched_by: string | null;
   destination_id: string | null;
@@ -24,13 +27,37 @@ const scanTime = new Intl.DateTimeFormat('en-IN', {
   timeZone: 'Asia/Kolkata', dateStyle: 'medium', timeStyle: 'short',
 });
 
-export default function FactoryDispatchReport() {
+export default function FactoryDispatchReport({ onUndo }: { onUndo?: () => void }) {
   const [period, setPeriod] = useState<Period>('daily');
   const [date, setDate] = useState(() => indiaDate.format(new Date()));
   const [revision, setRevision] = useState(0);
   const [report, setReport] = useState<DispatchReport | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [undoing, setUndoing] = useState(false);
+  const [undoMessage, setUndoMessage] = useState('');
+
+  async function undoDispatch(unit: DispatchUnit) {
+    if (undoing || !unit.can_undo || !unit.movement_id) return;
+    if (!window.confirm('Confirm this unit is physically at the factory. Return it to Factory Stock?')) return;
+    setUndoing(true);
+    setError('');
+    setUndoMessage('');
+    try {
+      const { data } = await apiClient.post<{ message: string }>('/api/production/factory-stock/undo-dispatch/', {
+        unit_id: unit.unit_id,
+        movement_id: unit.movement_id,
+      });
+      setUndoMessage(data.message);
+      setRevision(value => value + 1);
+      onUndo?.();
+    } catch (reason) {
+      setError(handleApiError(reason));
+    } finally {
+      setUndoing(false);
+    }
+  }
+
 
   useEffect(() => {
     if (!date) {
@@ -84,6 +111,7 @@ export default function FactoryDispatchReport() {
         Refresh history
       </button>
     </div>
+    {undoMessage && <p role="status">{undoMessage}</p>}
     {loading && <p role="status">Loading dispatches…</p>}
     {error && <p role="alert" className="text-red-700 dark:text-red-300">{error}</p>}
     {report && <>
@@ -93,16 +121,22 @@ export default function FactoryDispatchReport() {
           {report.products.map(product => <details key={JSON.stringify([product.product_id, product.product_name])}
             className="rounded-lg border p-3 dark:border-gray-700">
             <summary className="cursor-pointer font-medium">
-              {product.product_name}<ProductCode productId={product.product_id} /> · {product.quantity} units
+              {product.product_name}<ProductCode productId={product.product_id} /> · {product.quantity} dispatched{product.units.length > product.quantity && ` · ${product.units.length - product.quantity} undone`}
             </summary>
             <div className="mt-2 overflow-x-auto" role="region" tabIndex={0} aria-label="Dispatched QR units">
               <table className="w-full text-left text-sm">
-                <thead><tr><th className="p-2">QR unit ID</th><th className="p-2">Dispatched at</th><th className="p-2">Scanned by</th><th className="p-2">Destination</th></tr></thead>
+                <thead><tr><th className="p-2">QR unit ID</th><th className="p-2">Dispatched at</th><th className="p-2">Scanned by</th><th className="p-2">Destination</th><th className="p-2">Status</th></tr></thead>
                 <tbody>{product.units.map(unit => <tr key={unit.unit_id} className="border-t dark:border-gray-700">
                   <td className="min-w-36 p-2 [overflow-wrap:anywhere]">{unit.unit_id}</td>
                   <td className="p-2 whitespace-nowrap">{scanTime.format(new Date(unit.dispatched_at))}</td>
                   <td className="p-2">{unit.dispatched_by || '—'}</td>
                   <td className="p-2">{unit.destination_id || 'Unassigned'}</td>
+                  <td className="p-2 whitespace-nowrap">
+                    {unit.can_undo ? <button type="button" disabled={undoing} onClick={() => void undoDispatch(unit)}
+                      className="rounded-md border border-gray-300 px-3 py-2 hover:bg-gray-100 disabled:opacity-50 dark:border-gray-500 dark:hover:bg-gray-700">
+                      Undo Dispatch
+                    </button> : unit.status === 'UNDONE' ? 'Undone' : unit.status === 'RECEIVED' ? 'Received' : 'Dispatched'}
+                  </td>
                 </tr>)}</tbody>
               </table>
             </div>
