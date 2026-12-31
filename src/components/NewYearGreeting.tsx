@@ -5,6 +5,18 @@ const startsAt = Date.parse('2027-01-01T00:00:00+05:30');
 const endsAt = Date.parse('2027-01-02T00:00:00+05:30');
 const seenThisSession = new Set<string>();
 
+
+function greetingKey(username: string) {
+  return `sparrow-new-year-2027-login:${username.trim().toLowerCase()}`;
+}
+
+export function resetNewYearGreeting(username: string) {
+  if (!username) return;
+  const key = greetingKey(username);
+  seenThisSession.delete(key);
+  try { sessionStorage.removeItem(key); } catch { /* In-memory fallback. */ }
+}
+
 export default function NewYearGreeting({ username }: { username?: string | null }) {
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -12,15 +24,15 @@ export default function NewYearGreeting({ username }: { username?: string | null
     const now = Date.now();
     const element = dialog.current;
     if (!element || !username || now < startsAt || now >= endsAt) return;
-    const key = `sparrow-new-year-2027:${username.trim().toLowerCase()}`;
+    const key = greetingKey(username);
     if (!element.open) {
       if (seenThisSession.has(key)) return;
       try {
-        if (localStorage.getItem(key)) return;
+        if (sessionStorage.getItem(key)) return;
       } catch { /* In-memory fallback for browsers with storage disabled. */ }
       element.showModal();
       seenThisSession.add(key);
-      try { localStorage.setItem(key, 'seen'); } catch { /* In-memory fallback. */ }
+      try { sessionStorage.setItem(key, 'seen'); } catch { /* In-memory fallback. */ }
     }
     const expiry = window.setTimeout(() => element.close(), endsAt - now);
     return () => window.clearTimeout(expiry);
