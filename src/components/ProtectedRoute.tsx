@@ -1,3 +1,4 @@
+import NewYearGreeting from './NewYearGreeting';
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
@@ -9,7 +10,7 @@ interface ProtectedRouteProps {
 }
 
 const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requireAdmin = false }) => {
-  const { isAuthenticated, isAdmin, permissions } = useAuth();
+  const { isAuthenticated, isAdmin, permissions, user } = useAuth();
   const location = useLocation();
 
   if (!isAuthenticated) {
@@ -25,7 +26,7 @@ const ProtectedRoute: React.FC<ProtectedRouteProps> = ({ children, requireAdmin 
     return <Navigate to={redirectPath} replace />;
   }
 
-  return <>{children}</>;
+  return <>{children}<NewYearGreeting key={user.username} username={user.username} /></>;
 };
 
 export default ProtectedRoute;

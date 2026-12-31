@@ -1,0 +1,26 @@
+dialog.sparrow-new-year {
+  width: min(24rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  box-sizing: border-box;
+  overflow: auto;
+  padding: 1.6rem;
+  border: 1px solid #a298bc;
+  border-radius: 18px;
+  background: #201c36;
+  color: #faf6ed;
+  box-shadow: 0 16px 50px #08051070;
+  text-align: center;
+}
+.sparrow-new-year::backdrop { background: #100c2180; }
+.sparrow-new-year[open] { animation: sparrow-new-year-in .35s ease-out both; }
+.sparrow-new-year h2 { margin: .4rem 0 .65rem; color: #ffdc8d; font-size: 1.45rem; line-height: 1.2; }
+.sparrow-new-year p { margin: 0 0 .75rem; line-height: 1.45; }
+.sparrow-new-year-sparkle { display: inline-block; color: #ffdc8d; font-size: 1.5rem; }
+.sparrow-new-year[open] .sparrow-new-year-sparkle { animation: sparrow-new-year-in .5s ease-out .15s both; }
+.sparrow-new-year-signature { font-weight: 700; }
+.sparrow-new-year button { min-height: 44px; padding: .5rem 1.3rem; border: 0; border-radius: 9px; background: #ffdc8d; color: #201c36; font: inherit; font-weight: 700; cursor: pointer; }
+.sparrow-new-year button:focus-visible { outline: 2px solid white; outline-offset: 3px; }
+@keyframes sparrow-new-year-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .sparrow-new-year[open], .sparrow-new-year[open] .sparrow-new-year-sparkle { animation: none; }
+}
