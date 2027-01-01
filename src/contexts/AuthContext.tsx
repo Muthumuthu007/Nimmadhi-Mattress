@@ -1,4 +1,3 @@
-import NewYearGreeting, { resetNewYearGreeting } from '../components/NewYearGreeting';
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { authService } from '../utils/authService';
 
@@ -49,7 +48,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const login = (username: string) => {
-    resetNewYearGreeting(username);
     // This function is mainly for updating the context state
     // The actual login API call happens in Login.tsx via authService
     setUser({
@@ -85,7 +83,6 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       hasPermission
     }}>
       {children}
-      {user.isAuthenticated && user.username && <NewYearGreeting key={user.username} username={user.username} />}
     </AuthContext.Provider>
   );
 };
