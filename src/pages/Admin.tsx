@@ -38,6 +38,9 @@ const AVAILABLE_PERMISSIONS = [
   { id: 'costing', label: 'Costing' },
   { id: 'production', label: 'Production' },
   { id: 'dispatch', label: 'Dispatch' },
+  { id: 'factory_delivery', label: 'Factory deliveries and returns' },
+  { id: 'factory_payments', label: 'Factory customer payments' },
+  { id: 'factory_dispatch', label: 'Factory assigned dispatch' },
   { id: 'reports', label: 'Reports' },
   { id: 'admin', label: 'Admin Panel' }
 ];

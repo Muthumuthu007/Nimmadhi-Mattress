@@ -34,6 +34,7 @@ export interface Product {
   productionCostTotal: number;
   productionCostBreakdown: Record<string, string | number>;
   stockNeeded: Record<string, string | number>;
+  recipeMaterialIds?: string[];
   createdAt: string;
   materials: Array<{
     materialName: string;

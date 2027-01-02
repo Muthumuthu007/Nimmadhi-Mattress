@@ -9,7 +9,10 @@ export const PERMISSION_ROUTES: Record<string, string> = {
     'inventory': '/dashboard/inventory',
     'production': '/dashboard/production',
     'dispatch': '/dashboard/dispatched',
-    'reports': '/dashboard/reports'
+    'reports': '/dashboard/reports',
+    'factory_delivery': '/dashboard/factory-operations',
+    'factory_payments': '/dashboard/factory-operations',
+    'factory_dispatch': '/dashboard/factory-operations'
 };
 
 /** Choose a landing page after authentication. All users may reprint existing QRs.

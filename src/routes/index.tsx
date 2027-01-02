@@ -1,3 +1,4 @@
+import FactoryWorkspace from '../pages/FactoryWorkspace';
 import React from 'react';
 import { createBrowserRouter, Navigate, Outlet } from 'react-router-dom';
 import Layout from '../components/Layout';
@@ -137,6 +138,7 @@ export const router = createBrowserRouter([
           </PermissionGuard>
         ),
       },
+      { path: 'factory-operations', element: <FactoryWorkspace /> },
       { path: 'factory-stock', element: <FactoryQrStock /> },
       { path: 'outlet-product-codes', element: <PermissionGuard permission="production"><OutletProductCodes /></PermissionGuard> },
       {path: 'qr-reprints', element: <QRReprint />},

@@ -67,6 +67,9 @@ const mapRawProduct = (
     productionCostTotal: Number(product.production_cost_total),
     productionCostBreakdown: product.production_cost_breakdown,
     stockNeeded,
+    recipeMaterialIds: Array.isArray(materialsData) && materialsData.length
+      ? materialsData.map((item: { item_id?: string }) => item.item_id).filter(Boolean)
+      : Object.keys(product.stock_needed || {}),
     materialUnits,
     createdAt: product.created_at,
     materials: Array.isArray(materialsData)

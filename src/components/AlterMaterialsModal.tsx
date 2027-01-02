@@ -3,6 +3,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { X, Search, Plus, Trash2, Loader2, AlertCircle, CheckCircle, Maximize2, Minimize2 } from 'lucide-react';
 import { Product, RawMaterial } from '../types';
 import { axiosInstance } from '../utils/axiosInstance';
+import MaterialReplacement from './MaterialReplacement';
 import { useAuth } from '../contexts/AuthContext';
 
 interface AlterMaterialsModalProps {
@@ -24,7 +25,7 @@ export const AlterMaterialsModal: React.FC<AlterMaterialsModalProps> = ({
   onSuccess
 }) => {
   const { user } = useAuth();
-  const [activeTab, setActiveTab] = useState<'add' | 'delete'>('add');
+  const [activeTab, setActiveTab] = useState<'add' | 'delete' | 'replace'>('add');
   const [availableMaterials, setAvailableMaterials] = useState<RawMaterial[]>([]);
   const [isLoadingMaterials, setIsLoadingMaterials] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -256,6 +257,15 @@ export const AlterMaterialsModal: React.FC<AlterMaterialsModalProps> = ({
             <Trash2 className="h-4 w-4 inline mr-2" />
             Delete Materials
           </button>
+          <button
+            type="button"
+            onClick={() => { setActiveTab('replace'); setError(null); setSuccess(null); }}
+            className={`flex-1 px-4 py-3 text-sm font-medium ${activeTab === 'replace'
+              ? 'border-b-2 border-indigo-600 text-indigo-600 dark:text-indigo-300'
+              : 'text-gray-500 dark:text-gray-400'}`}
+          >
+            Replace Material
+          </button>
         </div>
 
         {/* Content */}
@@ -276,6 +286,15 @@ export const AlterMaterialsModal: React.FC<AlterMaterialsModalProps> = ({
                 <span className="text-sm text-green-700 dark:text-green-300">{success}</span>
               </div>
             </div>
+          )}
+
+          {activeTab === 'replace' && (
+            <MaterialReplacement
+              product={product}
+              materials={availableMaterials}
+              loading={isLoadingMaterials}
+              onSaved={() => { onSuccess(); onClose(); }}
+            />
           )}
 
           {activeTab === 'add' && (
@@ -446,6 +465,7 @@ export const AlterMaterialsModal: React.FC<AlterMaterialsModalProps> = ({
         </div>
 
         {/* Footer */}
+        {activeTab !== 'replace' && (
         <div className="flex justify-end space-x-3 p-6 border-t border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800">
           <button
             onClick={onClose}
@@ -471,6 +491,7 @@ export const AlterMaterialsModal: React.FC<AlterMaterialsModalProps> = ({
             )}
           </button>
         </div>
+        )}
       </div>
     </div>
   );
