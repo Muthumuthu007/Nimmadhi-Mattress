@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Navigate } from 'react-router-dom';
+import { useTheme } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { axiosInstance } from '../utils/axiosInstance';
 
@@ -7,10 +8,25 @@ const salesOrigin = import.meta.env.VITE_FACTORY_SALES_ORIGIN || 'https://main.d
 
 export default function FactoryWorkspace() {
   const { user, isAdmin, hasPermission } = useAuth();
+  const { theme } = useTheme();
   const allowed = isAdmin || ['factory_delivery', 'factory_payments', 'factory_dispatch'].some(hasPermission);
   const frame = useRef<HTMLIFrameElement>(null);
   const [retry, setRetry] = useState(0);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!allowed) return;
+    const sendTheme = () => frame.current?.contentWindow?.postMessage({
+      type: 'nimmadhi-inventory-theme', theme,
+    }, salesOrigin);
+    const onReady = (event: MessageEvent) => {
+      if (event.origin === salesOrigin && event.source === frame.current?.contentWindow
+        && event.data?.type === 'nimmadhi-factory-ready') sendTheme();
+    };
+    window.addEventListener('message', onReady);
+    sendTheme();
+    return () => window.removeEventListener('message', onReady);
+  }, [allowed, theme]);
 
   useEffect(() => {
     if (!allowed) return;
